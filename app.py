@@ -4,6 +4,7 @@ import plotly.express as px
 from datetime import date
 import os
 from io import BytesIO
+import requests
 
 st.set_page_config(page_title="GAP Produksi - UNICRAFT", layout="wide", page_icon="📊")
 
@@ -295,5 +296,25 @@ with tab_stock:
                 st.warning("Tidak ketemu. Coba ketik yang lain, misal D17N atau FIP A.")
     else:
         st.info("Upload Excel dulu biar menu Stock muncul.")
+
+# --- KIRIM KE TELEGRAM ---
+st.divider()
+st.subheader("📩 Kirim ke Telegram")
+st.write("Pencet tombol ini, laporan langsung masuk ke Telegram.")
+
+if st.button("🚀 Kirim Laporan ke Telegram"):
+    try:
+        token = st.secrets["TELEGRAM_TOKEN"]
+        chat_id = st.secrets["TELEGRAM_CHAT_ID"]
+        pesan = "📊 LAPORAN GAP PRODUKSI UNICRAFT\n\nData terbaru sudah di-upload.\nCek dashboard lengkap di sini:\nhttps://gap-unicraft.streamlit.app"
+        url = f"https://api.telegram.org/bot{token}/sendMessage"
+        r = requests.post(url, data={"chat_id": chat_id, "text": pesan})
+        if r.status_code == 200:
+            st.success("Berhasil terkirim ke Telegram! ✅ Cek Telegram min")
+        else:
+            st.error(f"Gagal kirim: {r.text}")
+    except Exception as e:
+        st.error(f"Error: {e}")
+        st.info("Pastikan TELEGRAM_TOKEN & TELEGRAM_CHAT_ID udah diisi di Settings > Secrets Streamlit ya min")
 
 st.caption("PT UNICRAFT • Made for Monitoring Produksi • Nuansa Biru • NG Merah")
