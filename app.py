@@ -24,7 +24,7 @@ st.markdown("""
     html, body, [class*="css"] { font-family: 'Plus Jakarta Sans', sans-serif; }
     .stApp { background: linear-gradient(180deg, #E0F2FE 0%, #F0F9FF 35%, #F8FAFC 100%); }
     .block-container { padding-top: 16px; padding-bottom: 24px; max-width: 1420px; }
-    .header-blue-light { background: linear-gradient(135deg, #0284C7 0%, #38BDF8 55%, #7DD3FC 100%); padding: 26px 28px; border-radius: 22px; color: white; box-shadow: 0 12px 28px rgba(2,132,199,0.25); margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; gap: 20px; border: 1px solid rgba(255,255,255,0.4); }
+    .header-blue-light { background: linear-gradient(135deg, #0284C7 0%, #38BDF8 55%, #7DD3FC 100%); padding: 26px 28px; border-radius: 22px; color: white; box-shadow: 0 12px 28px rgba(2,132,199,0.25); margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 20px; border: 1px solid rgba(255,255,255,0.4); }
     .header-blue-light h1 { margin: 0; font-size: 32px; font-weight: 800; line-height: 1.05; letter-spacing: -0.5px; text-shadow: 0 2px 8px rgba(0,0,0,0.10); }
     .header-blue-light p { margin: 10px 0 0 0; opacity: 0.95; font-size: 14px; }
     .badge-light { background: white; color: #0369A1; padding: 7px 14px; border-radius: 100px; font-size: 11px; font-weight: 800; letter-spacing: 1px; display: inline-block; box-shadow: 0 2px 8px rgba(0,0,0,0.10); }
@@ -32,19 +32,19 @@ st.markdown("""
     .header-right b { font-size: 17px; display: block; }
     .header-right span { font-size: 12px; color: #64748B; }
     .live { color: #16A34A; font-weight: 800; }
-    /* KOTAK DIPERKECIL */
-    .kpi-row { display: flex; gap: 10px; margin-bottom: 10px; }
-    .kpi { flex: 1; background: white; border-radius: 12px; padding: 12px 14px; border: 1px solid #BAE6FD; box-shadow: 0 2px 8px rgba(2,132,199,0.07); position: relative; overflow: hidden; }
-    .kpi::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, #0284C7, #38BDF8, #7DD3FC); }
-    .kpi label { font-size: 10px; font-weight: 800; letter-spacing: 0.8px; color: #64748B; text-transform: uppercase; }
-    .kpi .val { font-size: 22px; font-weight: 800; color: #0C4A6E; margin: 4px 0 2px 0; line-height: 1; }
-    .kpi .sub { font-size: 11px; color: #94A3B8; }
-    .kpi .icon { position: absolute; right: 10px; top: 10px; font-size: 18px; }
-    .ng-row { display: flex; gap: 10px; margin-bottom: 12px; }
-    .ng-card2 { flex: 1; background: white; border: 1px solid #FECACA; border-radius: 12px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(220,38,38,0.06); border-left: 4px solid #DC2626; }
-    .ng-card2 b { color: #991B1B; font-size: 11px; letter-spacing: 0.5px; }
-    .ng-card2 .big { font-size: 22px; font-weight: 800; color: #991B1B; line-height: 1; margin-top: 4px; }
-    .ng-card2 .small { font-size: 11px; color: #7F1D1D; opacity: 0.7; }
+    /* KOTAK SUPER KECIL */
+    .kpi-row { display: flex; gap: 8px; margin-bottom: 8px; }
+    .kpi { flex: 1; background: white; border-radius: 10px; padding: 8px 10px; border: 1px solid #BAE6FD; box-shadow: 0 1px 6px rgba(2,132,199,0.06); position: relative; overflow: hidden; }
+    .kpi::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, #0284C7, #38BDF8, #7DD3FC); }
+    .kpi label { font-size: 9px; font-weight: 800; letter-spacing: 0.6px; color: #64748B; text-transform: uppercase; }
+    .kpi .val { font-size: 18px; font-weight: 800; color: #0C4A6E; margin: 2px 0 1px 0; line-height: 1; }
+    .kpi .sub { font-size: 10px; color: #94A3B8; }
+    .kpi .icon { position: absolute; right: 8px; top: 7px; font-size: 14px; }
+    .ng-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .ng-card2 { flex: 1; background: white; border: 1px solid #FECACA; border-radius: 10px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 6px rgba(220,38,38,0.05); border-left: 3px solid #DC2626; }
+    .ng-card2 b { color: #991B1B; font-size: 10px; letter-spacing: 0.4px; }
+    .ng-card2 .big { font-size: 18px; font-weight: 800; color: #991B1B; line-height: 1; margin-top: 2px; }
+    .ng-card2 .small { font-size: 10px; color: #7F1D1D; opacity: 0.7; }
     .section-box { background: white; border-radius: 20px; padding: 22px; border: 1px solid #E0F2FE; box-shadow: 0 4px 16px rgba(2,132,199,0.07); margin-bottom: 16px; }
     .section-box h3 { color: #0369A1 !important; border-left: 6px solid #38BDF8 !important; padding-left: 12px; font-size: 19px !important; }
     button[data-baseweb="tab"] { font-size: 15px; font-weight: 700; color: #64748B; padding: 11px 22px; }
@@ -143,14 +143,14 @@ with tab_gap:
     gap_emoji = "🟢" if total_gap >= 0 else "🔴"
     st.markdown(f"""
     <div class="kpi-row">
-        <div class="kpi"><span class="icon">🎯</span><label>Total Plan</label><div class="val">{total_plan:,.0f}</div><div class="sub">pcs • Target Produksi</div></div>
+        <div class="kpi"><span class="icon">🎯</span><label>Total Plan</label><div class="val">{total_plan:,.0f}</div><div class="sub">pcs • Target</div></div>
         <div class="kpi"><span class="icon">✅</span><label>Total Actual</label><div class="val">{total_actual:,.0f}</div><div class="sub">pcs • Realisasi</div></div>
         <div class="kpi"><span class="icon">{gap_emoji}</span><label>Total GAP</label><div class="val" style="color:{gap_color}">{total_gap:+,.0f}</div><div class="sub">pcs • Actual - Plan</div></div>
-        <div class="kpi"><span class="icon">🏆</span><label>Achievement</label><div class="val" style="color:#0284C7">{ach:.1f}%</div><div class="sub">Actual / Plan x 100%</div></div>
+        <div class="kpi"><span class="icon">🏆</span><label>Achievement</label><div class="val" style="color:#0284C7">{ach:.1f}%</div><div class="sub">Actual / Plan</div></div>
     </div>
     <div class="ng-row">
-        <div class="ng-card2"><div><b>❌ TOTAL NG</b><div class="big">{total_ng:,.0f} pcs</div><div class="small">Dari Total Actual {total_actual:,.0f} pcs</div></div><div style="font-size:22px;">🚨</div></div>
-        <div class="ng-card2"><div><b>📉 NG RATE</b><div class="big">{ng_rate_total:.2f}%</div><div class="small">NG / Actual x 100%</div></div><div style="font-size:22px;">📉</div></div>
+        <div class="ng-card2"><div><b>❌ TOTAL NG</b><div class="big">{total_ng:,.0f} pcs</div><div class="small">Dari Actual {total_actual:,.0f} pcs</div></div><div style="font-size:16px;">🚨</div></div>
+        <div class="ng-card2"><div><b>📉 NG RATE</b><div class="big">{ng_rate_total:.2f}%</div><div class="small">NG / Actual x 100%</div></div><div style="font-size:16px;">📉</div></div>
     </div>
     """, unsafe_allow_html=True)
 
