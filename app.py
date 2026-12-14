@@ -18,66 +18,58 @@ def download_excel(df, nama_file):
             ws.column_dimensions[col[0].column_letter].width = min(max_len + 4, 40)
     return output.getvalue()
 
-# ===== STYLE CORPORATE - NAVY + GOLD =====
+# ===== STYLE BIRU MUDA =====
 st.markdown("""
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Playfair+Display:wght@700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
     html, body, [class*="css"] { font-family: 'Plus Jakarta Sans', sans-serif; }
-    .stApp { background: #F2F4F8; }
+    .stApp { background: linear-gradient(180deg, #E0F2FE 0%, #F0F9FF 35%, #F8FAFC 100%); }
     .block-container { padding-top: 16px; padding-bottom: 24px; max-width: 1420px; }
-    /* TOP GOLD LINE */
-    .gold-line { height: 5px; background: linear-gradient(90deg, #B9975B, #F5D67B, #B9975B); border-radius: 100px; margin-bottom: 14px; }
-    /* HEADER CORPORATE */
-    .header-corp {
-        background: linear-gradient(135deg, #071A3D 0%, #0B2A6B 55%, #123A8A 100%);
-        padding: 26px 30px; border-radius: 20px; color: white;
-        box-shadow: 0 16px 35px rgba(7,26,61,0.30); margin-bottom: 18px;
+    /* HEADER BIRU MUDA */
+    .header-blue-light {
+        background: linear-gradient(135deg, #0284C7 0%, #38BDF8 55%, #7DD3FC 100%);
+        padding: 26px 28px; border-radius: 22px; color: white;
+        box-shadow: 0 12px 28px rgba(2,132,199,0.25); margin-bottom: 18px;
         display: flex; justify-content: space-between; align-items: center; gap: 20px;
-        border-bottom: 4px solid #C9A227; position: relative; overflow: hidden;
+        border: 1px solid rgba(255,255,255,0.4);
     }
-    .header-corp::after { content: ""; position: absolute; right: -40px; top: -40px; width: 180px; height: 180px; background: radial-gradient(circle, rgba(201,162,39,0.35), transparent 70%); border-radius: 50%; }
-    .header-corp h1 { margin: 0; font-size: 32px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.05; }
-    .header-corp h1 span { color: #F5D67B; }
-    .header-corp p { margin: 10px 0 0 0; opacity: 0.85; font-size: 14px; }
-    .badge-corp { background: #C9A227; color: #071A3D; padding: 6px 14px; border-radius: 100px; font-size: 11px; font-weight: 800; letter-spacing: 1.2px; display: inline-block; }
-    .header-right { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); border-radius: 16px; padding: 14px 18px; text-align: right; min-width: 185px; backdrop-filter: blur(6px); z-index: 1; }
+    .header-blue-light h1 { margin: 0; font-size: 32px; font-weight: 800; line-height: 1.05; letter-spacing: -0.5px; text-shadow: 0 2px 8px rgba(0,0,0,0.10); }
+    .header-blue-light p { margin: 10px 0 0 0; opacity: 0.95; font-size: 14px; }
+    .badge-light { background: white; color: #0369A1; padding: 7px 14px; border-radius: 100px; font-size: 11px; font-weight: 800; letter-spacing: 1px; display: inline-block; box-shadow: 0 2px 8px rgba(0,0,0,0.10); }
+    .header-right { background: rgba(255,255,255,0.92); color: #0C4A6E; border-radius: 16px; padding: 13px 18px; text-align: right; min-width: 180px; box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
     .header-right b { font-size: 17px; display: block; }
-    .header-right span { font-size: 12px; opacity: 0.8; }
-    .live { color: #4ADE80; font-weight: 800; }
-    /* KPI CORPORATE */
+    .header-right span { font-size: 12px; color: #64748B; }
+    .live { color: #16A34A; font-weight: 800; }
+    /* KPI BIRU MUDA */
     .kpi-row { display: flex; gap: 14px; margin-bottom: 14px; }
-    .kpi { flex: 1; background: white; border-radius: 18px; padding: 20px; border: 1px solid #E5E7EB; box-shadow: 0 6px 20px rgba(7,26,61,0.07); position: relative; overflow: hidden; }
-    .kpi::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, #0B2A6B, #C9A227); }
-    .kpi label { font-size: 11px; font-weight: 800; letter-spacing: 1px; color: #6B7280; text-transform: uppercase; }
-    .kpi .val { font-size: 32px; font-weight: 800; color: #071A3D; margin: 8px 0 4px 0; line-height: 1; }
-    .kpi .sub { font-size: 12px; color: #9CA3AF; }
+    .kpi { flex: 1; background: white; border-radius: 18px; padding: 20px; border: 1px solid #BAE6FD; box-shadow: 0 4px 16px rgba(2,132,199,0.08); position: relative; overflow: hidden; }
+    .kpi::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 5px; background: linear-gradient(90deg, #0284C7, #38BDF8, #7DD3FC); }
+    .kpi label { font-size: 11px; font-weight: 800; letter-spacing: 1px; color: #64748B; text-transform: uppercase; }
+    .kpi .val { font-size: 32px; font-weight: 800; color: #0C4A6E; margin: 8px 0 4px 0; line-height: 1; }
+    .kpi .sub { font-size: 12px; color: #94A3B8; }
     .kpi .icon { position: absolute; right: 16px; top: 18px; font-size: 28px; }
     /* NG */
     .ng-row { display: flex; gap: 14px; margin-bottom: 18px; }
-    .ng-card2 { flex: 1; background: white; border: 1px solid #FECACA; border-radius: 18px; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 6px 20px rgba(220,38,38,0.08); border-left: 6px solid #DC2626; }
+    .ng-card2 { flex: 1; background: white; border: 1px solid #FECACA; border-radius: 18px; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 16px rgba(220,38,38,0.07); border-left: 6px solid #DC2626; }
     .ng-card2 b { color: #991B1B; font-size: 13px; letter-spacing: 0.5px; }
     .ng-card2 .big { font-size: 30px; font-weight: 800; color: #991B1B; line-height: 1; margin-top: 6px; }
     .ng-card2 .small { font-size: 12px; color: #7F1D1D; opacity: 0.7; }
     /* SECTION */
-    .section-box { background: white; border-radius: 20px; padding: 22px; border: 1px solid #E5E7EB; box-shadow: 0 6px 20px rgba(7,26,61,0.06); margin-bottom: 16px; }
-    .section-box h3 { color: #071A3D !important; border-left: 6px solid #C9A227 !important; padding-left: 12px; font-size: 19px !important; }
-    /* TABS */
-    button[data-baseweb="tab"] { font-size: 15px; font-weight: 700; color: #6B7280; padding: 11px 22px; }
-    button[data-baseweb="tab"][aria-selected="true"] { color: white !important; background: #071A3D !important; border-radius: 12px 12px 0 0 !important; }
-    .stDownloadButton button, .stButton button { background: linear-gradient(90deg, #071A3D, #1D4ED8) !important; color: white !important; border: none !important; border-radius: 12px !important; font-weight: 700 !important; padding: 11px 18px !important; box-shadow: 0 6px 16px rgba(7,26,61,0.25) !important; border-bottom: 3px solid #C9A227 !important; }
-    section[data-testid="stSidebar"] { background: #071A3D; }
-    section[data-testid="stSidebar"] * { color: white !important; }
-    section[data-testid="stSidebar"] .stSelectbox div, section[data-testid="stSidebar"] .stMultiSelect div { color: #111827 !important; }
-    section[data-testid="stSidebar"] input { color: #111827 !important; }
-    div[data-testid="stDataFrame"] { border-radius: 14px; overflow: hidden; border: 1px solid #E5E7EB; }
-    .footer { text-align: center; color: #9CA3AF; font-size: 12px; margin-top: 18px; letter-spacing: 0.5px; }
-    .footer b { color: #C9A227; }
+    .section-box { background: white; border-radius: 20px; padding: 22px; border: 1px solid #E0F2FE; box-shadow: 0 4px 16px rgba(2,132,199,0.07); margin-bottom: 16px; }
+    .section-box h3 { color: #0369A1 !important; border-left: 6px solid #38BDF8 !important; padding-left: 12px; font-size: 19px !important; }
+    /* TABS & BUTTON */
+    button[data-baseweb="tab"] { font-size: 15px; font-weight: 700; color: #64748B; padding: 11px 22px; }
+    button[data-baseweb="tab"][aria-selected="true"] { color: white !important; background: #0284C7 !important; border-radius: 12px 12px 0 0 !important; }
+    .stDownloadButton button, .stButton button { background: linear-gradient(90deg, #0284C7, #38BDF8) !important; color: white !important; border: none !important; border-radius: 12px !important; font-weight: 700 !important; padding: 11px 18px !important; box-shadow: 0 6px 16px rgba(2,132,199,0.25) !important; }
+    section[data-testid="stSidebar"] { background: linear-gradient(180deg, #FFFFFF 0%, #E0F2FE 100%); border-right: 2px solid #BAE6FD; }
+    div[data-testid="stDataFrame"] { border-radius: 14px; overflow: hidden; border: 1px solid #E0F2FE; }
+    .footer { text-align: center; color: #94A3B8; font-size: 12px; margin-top: 18px; }
+    .footer b { color: #0284C7; }
 </style>
 """, unsafe_allow_html=True)
 
 today_str = datetime.now().strftime("%d %b %Y")
-st.markdown('<div class="gold-line"></div>', unsafe_allow_html=True)
-st.markdown(f"""<div class="header-corp"><div><span class="badge-corp">PT UNICRAFT NAGURA INDONESIA</span><h1 style="margin-top:12px;">Dashboard GAP <span>Plan vs Actual</span></h1><p>MONITORING PRODUKSI &nbsp;•&nbsp; GAP = Actual - Plan &nbsp;•&nbsp; 🟢 Surplus &nbsp; 🔴 Shortage &nbsp; ❌ NG</p></div><div class="header-right"><b>{today_str}</b><span>Update Terakhir • Hari Ini</span><br><span class="live">● LIVE DASHBOARD</span></div></div>""", unsafe_allow_html=True)
+st.markdown(f"""<div class="header-blue-light"><div><span class="badge-light">PT UNICRAFT NAGURA INDONESIA • MONITORING PRODUKSI</span><h1 style="margin-top:12px;">📊 Dashboard GAP<br>Plan vs Actual</h1><p>GAP = Actual - Plan &nbsp;•&nbsp; 🟢 Surplus &nbsp; 🔴 Shortage &nbsp; ❌ NG</p></div><div class="header-right"><b>{today_str}</b><span>Update Terakhir • Hari Ini</span><br><span class="live">● LIVE DASHBOARD</span></div></div>""", unsafe_allow_html=True)
 
 with st.sidebar.expander("1. Input Data", expanded=False):
     uploaded = st.file_uploader("Upload Excel Monitoring", type=["xlsx"])
@@ -165,7 +157,7 @@ with tab_gap:
         <div class="kpi"><span class="icon">🎯</span><label>Total Plan</label><div class="val">{total_plan:,.0f}</div><div class="sub">pcs • Target Produksi</div></div>
         <div class="kpi"><span class="icon">✅</span><label>Total Actual</label><div class="val">{total_actual:,.0f}</div><div class="sub">pcs • Realisasi</div></div>
         <div class="kpi"><span class="icon">{gap_emoji}</span><label>Total GAP</label><div class="val" style="color:{gap_color}">{total_gap:+,.0f}</div><div class="sub">pcs • Actual - Plan</div></div>
-        <div class="kpi"><span class="icon">🏆</span><label>Achievement</label><div class="val" style="color:#C9A227">{ach:.1f}%</div><div class="sub">Actual / Plan x 100%</div></div>
+        <div class="kpi"><span class="icon">🏆</span><label>Achievement</label><div class="val" style="color:#0284C7">{ach:.1f}%</div><div class="sub">Actual / Plan x 100%</div></div>
     </div>
     <div class="ng-row">
         <div class="ng-card2"><div><b>❌ TOTAL NG</b><div class="big">{total_ng:,.0f} pcs</div><div class="small">Dari Total Actual {total_actual:,.0f} pcs</div></div><div style="font-size:38px;">🚨</div></div>
@@ -219,12 +211,12 @@ with tab_gap:
     daily["tanggal"] = daily["tanggal"].astype(str)
     col_a, col_b = st.columns(2)
     with col_a:
-        fig1 = px.bar(daily, x="tanggal", y=["plan","actual","ng"], barmode="group", title=judul_grafik, color_discrete_map={"plan":"#071A3D","actual":"#C9A227","ng":"#DC2626"}, template="plotly_white", labels={"value":"Jumlah (pcs)", "tanggal":"Tanggal", "variable":""})
+        fig1 = px.bar(daily, x="tanggal", y=["plan","actual","ng"], barmode="group", title=judul_grafik, color_discrete_map={"plan":"#0284C7","actual":"#7DD3FC","ng":"#DC2626"}, template="plotly_white", labels={"value":"Jumlah (pcs)", "tanggal":"Tanggal", "variable":""})
         fig1.update_layout(height=400, legend_title=f"Line: {pilihan_grafik}")
         fig1.update_traces(texttemplate='%{y:,.0f}', textposition='outside')
         st.plotly_chart(fig1, use_container_width=True)
     with col_b:
-        fig2 = px.bar(daily, x="tanggal", y="gap", title=f"GAP Harian - {pilihan_grafik}", color="gap", color_continuous_scale=["#DC2626","#F5D67B","#071A3D"], template="plotly_white", labels={"gap":"GAP (pcs)", "tanggal":"Tanggal"})
+        fig2 = px.bar(daily, x="tanggal", y="gap", title=f"GAP Harian - {pilihan_grafik}", color="gap", color_continuous_scale=["#DC2626","#BAE6FD","#0284C7"], template="plotly_white", labels={"gap":"GAP (pcs)", "tanggal":"Tanggal"})
         fig2.update_layout(height=400)
         fig2.update_traces(texttemplate='%{y:+,.0f}', textposition='outside')
         st.plotly_chart(fig2, use_container_width=True)
@@ -251,10 +243,10 @@ with tab_gap:
     st.subheader("📊 Actual Per Line & GAP Per Line")
     daily_line = filtered.groupby(["tanggal","line"])[["plan","actual"]].sum().reset_index()
     daily_line["tanggal"] = daily_line["tanggal"].astype(str)
-    fig_line = px.bar(daily_line, x="tanggal", y="actual", color="line", barmode="group", title="Actual Per Line Per Hari", template="plotly_white", labels={"actual":"Actual (pcs)", "tanggal":"Tanggal", "line":"Nama Line"}, color_discrete_sequence=["#071A3D","#C9A227","#1D4ED8","#0EA5E9","#64748B"])
+    fig_line = px.bar(daily_line, x="tanggal", y="actual", color="line", barmode="group", title="Actual Per Line Per Hari", template="plotly_white", labels={"actual":"Actual (pcs)", "tanggal":"Tanggal", "line":"Nama Line"}, color_discrete_sequence=["#0284C7","#38BDF8","#7DD3FC","#0EA5E9","#0369A1"])
     fig_line.update_layout(height=420)
     st.plotly_chart(fig_line, use_container_width=True)
-    fig3 = px.bar(per_line, x="gap", y="line", orientation="h", title=f"GAP Per Line - Urut: {urut_line}", color="gap", color_continuous_scale=["#DC2626","#F5D67B","#071A3D"], template="plotly_white", hover_data=["plan","actual","ng","achievement","status"])
+    fig3 = px.bar(per_line, x="gap", y="line", orientation="h", title=f"GAP Per Line - Urut: {urut_line}", color="gap", color_continuous_scale=["#DC2626","#BAE6FD","#0284C7"], template="plotly_white", hover_data=["plan","actual","ng","achievement","status"])
     fig3.update_layout(height=max(350, len(per_line)*35))
     st.plotly_chart(fig3, use_container_width=True)
     fig_ng_line2 = px.bar(per_line, x="ng", y="line", orientation="h", title="❌ NG Per Line - Bar Merah", color="ng", color_continuous_scale=["#FECACA","#DC2626","#7F1D1D"], template="plotly_white", hover_data=["plan","actual","ng","ng_rate"])
@@ -328,7 +320,7 @@ with tab_stock:
                     kode = pilihan_part.split(" - ")[0]
                     satu = stock_view[stock_view["part_number"].astype(str) == kode].sort_values("tanggal")
                     satu["tanggal_str"] = satu["tanggal"].astype(str)
-                    fig_stock = px.line(satu, x="tanggal_str", y="stock", markers=True, title=f"Stock Harian: {pilihan_part}", template="plotly_white", color_discrete_sequence=["#071A3D"])
+                    fig_stock = px.line(satu, x="tanggal_str", y="stock", markers=True, title=f"Stock Harian: {pilihan_part}", template="plotly_white", color_discrete_sequence=["#0284C7"])
                     fig_stock.update_layout(height=350); st.plotly_chart(fig_stock, use_container_width=True)
             else:
                 st.warning("Tidak ketemu. Coba ketik yang lain, misal D17N atau FIP A.")
@@ -354,4 +346,4 @@ if st.button("🚀 Kirim Laporan ke Telegram"):
         st.error(f"Error: {e}")
         st.info("Pastikan TELEGRAM_TOKEN & TELEGRAM_CHAT_ID udah diisi di Settings > Secrets Streamlit ya min")
 
-st.markdown('<div class="footer"><b>PT UNICRAFT NAGURA INDONESIA</b> • Monitoring Produksi • Corporate Navy & Gold</div>', unsafe_allow_html=True)
+st.markdown('<div class="footer"><b>PT UNICRAFT NAGURA INDONESIA</b> • Monitoring Produksi • Biru Muda</div>', unsafe_allow_html=True)
