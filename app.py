@@ -19,7 +19,6 @@ def download_excel(df, nama_file):
     return output.getvalue()
 
 COLGROUP = '<colgroup><col style="width:20%"><col style="width:11%"><col style="width:11%"><col style="width:11%"><col style="width:12%"><col style="width:10%"><col style="width:11%"><col style="width:14%"></colgroup>'
-# Kolom buat tabel part: Project, Part Number, Part Name, Plan, Actual, GAP, Ach, NG, NG Rate, Status
 COLGROUP_PART = '<colgroup><col style="width:10%"><col style="width:16%"><col style="width:18%"><col style="width:8%"><col style="width:8%"><col style="width:8%"><col style="width:8%"><col style="width:7%"><col style="width:7%"><col style="width:10%"></colgroup>'
 
 def buat_tabel_cantik(df_tabel, kolom_angka=[]):
@@ -97,7 +96,6 @@ def fmt_status(s):
     return '<span class="badge-netral">⚪ Pas</span>'
 
 def buat_tabel_part_html(df_part):
-    # df_part kolom: project, part_number, part_name, plan, actual, gap, achievement, ng, ng_rate, status
     html = f'<div class="tabel-wrap tabel-part-wrap"><table class="tabel-cantik tabel-part">{COLGROUP_PART}<thead><tr><th>Project</th><th>Part Number</th><th>Part Name</th><th>Plan</th><th>Actual</th><th>GAP</th><th>Ach</th><th>NG</th><th>NG Rate</th><th>Status</th></tr></thead><tbody>'
     for _, r in df_part.iterrows():
         gap_cls = "gap-plus" if r["gap"] > 0 else ("gap-minus" if r["gap"] < 0 else "")
@@ -105,48 +103,17 @@ def buat_tabel_part_html(df_part):
     html += '</tbody></table></div>'
     return html
 
+def buat_baris_total(nama, plan, act, gap, ach, ng, ngrate, status, is_grup=True):
+    gap_cls = "gap-plus" if gap > 0 else ("gap-minus" if gap < 0 else "")
+    emoji = "🟢" if gap > 0 else ("🔴" if gap < 0 else "⚪")
+    cls = "row-total" if is_grup else "row-line"
+    return f'''<div class="{cls}"><span class="c-line">{emoji} {nama}</span><span class="c-num">{plan:,.0f}</span><span class="c-num">{act:,.0f}</span><span class="c-num {gap_cls}">{gap:+,.0f}</span><span class="c-num">{ach:.2f}</span><span class="c-num">{ng:,.0f}</span><span class="c-num">{ngrate:.2f}</span><span class="c-status">{fmt_status(status)}</span></div>'''
+
 def buat_grup_html(nama_grup, tot_plan, tot_act, tot_gap, tot_ach, tot_ng, tot_ngrate, tot_status, df_rinci, df_filtered_grup):
-    emoji = "🟢" if tot_gap > 0 else ("🔴" if tot_gap < 0 else "⚪")
-    gap_cls = "gap-plus" if tot_gap > 0 else ("gap-minus" if tot_gap < 0 else "")
-    status_html = fmt_status(tot_status)
-    html = f'''
-    <details class="grup-details">
-    <summary class="grup-summary">
-    <table class="tabel-cantik tabel-total-klik">{COLGROUP}<tbody><tr class="baris-total-grup">
-    <td>{emoji} {nama_grup} - TOTAL</td>
-    <td class="num">{tot_plan:,.0f}</td>
-    <td class="num">{tot_act:,.0f}</td>
-    <td class="num {gap_cls}">{tot_gap:+,.0f}</td>
-    <td class="num">{tot_ach:.2f}</td>
-    <td class="num">{tot_ng:,.0f}</td>
-    <td class="num">{tot_ngrate:.2f}</td>
-    <td>{status_html}</td>
-    </tr></tbody></table>
-    </summary>
-    <div class="grup-isi">
-    '''
-    # LEVEL 2 - tiap Line bisa diklik lagi
+    html = f'''<details class="grup-details"><summary class="grup-summary">{buat_baris_total(f"{nama_grup} - TOTAL", tot_plan, tot_act, tot_gap, tot_ach, tot_ng, tot_ngrate, tot_status, True)}</summary><div class="grup-isi">'''
     for _, r in df_rinci.iterrows():
         nama_line = str(r["line"]).replace("    ↳ ", "").strip()
-        gap_cls2 = "gap-plus" if r["gap"] > 0 else ("gap-minus" if r["gap"] < 0 else "")
-        emoji2 = "🟢" if r["gap"] > 0 else ("🔴" if r["gap"] < 0 else "⚪")
-        html += f'''
-        <details class="line-details">
-        <summary class="line-summary">
-        <table class="tabel-cantik tabel-total-klik">{COLGROUP}<tbody><tr>
-        <td>    ↳ {emoji2} {nama_line}</td>
-        <td class="num">{r["plan"]:,.0f}</td>
-        <td class="num">{r["actual"]:,.0f}</td>
-        <td class="num {gap_cls2}">{r["gap"]:+,.0f}</td>
-        <td class="num">{r["achievement"]:.2f}</td>
-        <td class="num">{r["ng"]:,.0f}</td>
-        <td class="num">{r["ng_rate"]:.2f}</td>
-        <td>{fmt_status(r["status"])}</td>
-        </tr></tbody></table>
-        </summary>
-        <div class="line-isi">
-        '''
-        # LEVEL 3 - Part No + GAP per line ini
+        html += f'''<details class="line-details"><summary class="line-summary">{buat_baris_total(f"↳ {nama_line}", r["plan"], r["actual"], r["gap"], r["achievement"], r["ng"], r["ng_rate"], r["status"], False)}</summary><div class="line-isi">'''
         df_line = df_filtered_grup[df_filtered_grup["line"] == nama_line]
         if len(df_line) > 0:
             df_part = df_line.groupby(["project","part_number","part_name"])[["plan","actual","ng"]].sum().reset_index()
@@ -228,21 +195,30 @@ st.markdown("""
     .grup-details { border: 1px solid #BAE6FD; border-radius: 12px; margin-bottom: 6px; overflow: hidden; background: white; box-shadow: 0 1px 4px rgba(2,132,199,0.05); }
     .grup-summary { list-style: none; cursor: pointer; display: block; }
     .grup-summary::-webkit-details-marker { display: none; }
-    .grup-summary:hover .baris-total-grup td { background: #D6EDFD !important; }
-    .grup-details[open] .grup-summary .baris-total-grup td { background: #D6EDFD !important; }
-    .tabel-total-klik { border: none !important; box-shadow: none !important; margin: 0 !important; }
-    .tabel-total-klik td { border-bottom: none !important; }
+    .grup-summary:hover .row-total { background: #D6EDFD !important; }
+    .grup-details[open] .grup-summary .row-total { background: #D6EDFD !important; }
     .grup-isi { border-top: 1px solid #E0F2FE; }
-    .grup-isi table { border: none; }
     .line-details { border-bottom: 1px solid #E0F2FE; }
     .line-summary { list-style: none; cursor: pointer; display: block; }
     .line-summary::-webkit-details-marker { display: none; }
-    .line-summary:hover td { background: #E0F2FE !important; }
-    .line-details[open] .line-summary td { background: #E0F2FE !important; font-weight: 800; }
+    .line-summary:hover .row-line { background: #E0F2FE !important; }
+    .line-details[open] .line-summary .row-line { background: #E0F2FE !important; font-weight: 800; }
     .line-isi { background: #F8FAFC; padding: 10px 10px 10px 22px; border-top: 1px solid #E0F2FE; }
     .tabel-part-wrap { margin: 0; }
     .tabel-part thead th { font-size: 12px; padding: 9px 8px; }
     .tabel-part tbody td { font-size: 12px; padding: 8px 8px; }
+    .row-total, .row-line { display: flex; align-items: center; width: 100%; font-size: 13px; }
+    .row-total { background: #E0F2FE; font-weight: 800; color: #0C4A6E; border-left: 4px solid #0284C7; border-top: 2px solid #0284C7; border-bottom: 2px solid #0284C7; padding: 10px 0; }
+    .row-line { background: white; color: #334155; padding: 10px 0; }
+    .row-line:nth-child(odd) { background: #F0F9FF; }
+    .c-line { width: 20%; padding: 0 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+    .c-num { width: 11%; padding: 0 12px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+    .c-num:nth-child(5) { width: 12%; }
+    .c-num:nth-child(6) { width: 10%; }
+    .c-num:nth-child(7) { width: 11%; }
+    .c-status { width: 14%; padding: 0 12px; text-align: left; }
+    .gap-plus { color: #16A34A; font-weight: 800; }
+    .gap-minus { color: #DC2626; font-weight: 800; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -353,7 +329,7 @@ with tab_gap:
 
     st.markdown('<div class="section-box">', unsafe_allow_html=True)
     st.subheader("🏭 GAP + NG Per Line - Klik TOTAL, Terus Klik Line-nya")
-    st.caption("Klik FIP - TOTAL, terus klik FIP B, baru muncul Part No + GAP-nya. PPIC = Delivery + Incoming + Outgoing | GR & TB = GR + TB + Polishing | STR-Washing-IHR-Jikitan = STR + Washing + IHR + Jikitan | Tanzou = Tanzou + Star Cutting + Handpress")
+    st.caption("Klik FIP - TOTAL, terus klik FIP B, baru muncul Part No + GAP-nya.")
     col_u1, col_u2 = st.columns([1, 1])
     with col_u1:
         urut_line = st.selectbox("Urutkan Berdasar:", ["Nama Line A-Z", "GAP Paling Defisit (Kecil ke Besar)", "GAP Paling Surplus (Besar ke Kecil)", "NG Paling Banyak"], key="urut_line")
