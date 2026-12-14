@@ -18,9 +18,12 @@ def download_excel(df, nama_file):
             ws.column_dimensions[col[0].column_letter].width = min(max_len + 4, 40)
     return output.getvalue()
 
+# Lebar kolom dikunci biar sejajar semua - Line, Plan, Actual, GAP, Ach, NG, NG Rate, Status
+COLGROUP = '<colgroup><col style="width:20%"><col style="width:11%"><col style="width:11%"><col style="width:11%"><col style="width:12%"><col style="width:10%"><col style="width:11%"><col style="width:14%"></colgroup>'
+
 def buat_tabel_cantik(df_tabel, kolom_angka=[]):
     cols = df_tabel.columns.tolist()
-    html = '<div class="tabel-wrap"><table class="tabel-cantik"><thead><tr>'
+    html = f'<div class="tabel-wrap"><table class="tabel-cantik">{COLGROUP}<thead><tr>'
     for c in cols:
         html += f'<th>{c}</th>'
     html += '</tr></thead><tbody>'
@@ -76,14 +79,13 @@ def ambil_grup_line(nama_line):
     return kata[0]
 
 def buat_grup_html(nama_grup, tot_plan, tot_act, tot_gap, tot_ach, tot_ng, tot_ngrate, tot_status, df_rinci):
-    # Baris TOTAL - ini yang diklik, tampilannya persis 1 baris tabel biru
     emoji = "🟢" if tot_gap > 0 else ("🔴" if tot_gap < 0 else "⚪")
     gap_cls = "gap-plus" if tot_gap > 0 else ("gap-minus" if tot_gap < 0 else "")
     status_html = '<span class="badge-sukses">🟢 Surplus</span>' if "Surplus" in tot_status else ('<span class="badge-bahaya">🔴 Shortage</span>' if "Shortage" in tot_status else '<span class="badge-netral">⚪ Pas</span>')
     html = f'''
     <details class="grup-details">
     <summary class="grup-summary">
-    <table class="tabel-cantik tabel-total-klik"><tbody><tr class="baris-total-grup">
+    <table class="tabel-cantik tabel-total-klik">{COLGROUP}<tbody><tr class="baris-total-grup">
     <td>{emoji} {nama_grup} - TOTAL</td>
     <td class="num">{tot_plan:,.0f}</td>
     <td class="num">{tot_act:,.0f}</td>
@@ -96,9 +98,8 @@ def buat_grup_html(nama_grup, tot_plan, tot_act, tot_gap, tot_ach, tot_ng, tot_n
     </summary>
     <div class="grup-isi">
     '''
-    # Rincian di dalemnya - tabel biasa
     cols = df_rinci.columns.tolist()
-    html += '<table class="tabel-cantik"><tbody>'
+    html += f'<table class="tabel-cantik tabel-rinci">{COLGROUP}<tbody>'
     for _, row in df_rinci.iterrows():
         html += '<tr>'
         for c in cols:
@@ -157,19 +158,19 @@ st.markdown("""
     .footer { text-align: center; color: #94A3B8; font-size: 12px; margin-top: 18px; }
     .footer b { color: #0284C7; }
     .tabel-wrap { overflow-x: auto; border: 1px solid #BAE6FD; border-radius: 14px; box-shadow: 0 2px 10px rgba(2,132,199,0.06); }
-    .tabel-cantik { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; background: white; }
-    .tabel-cantik thead th { background: linear-gradient(180deg, #0284C7, #0369A1); color: white; font-weight: 700; padding: 11px 12px; text-align: left; white-space: nowrap; text-transform: capitalize; }
+    .tabel-cantik { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; background: white; table-layout: fixed; }
+    .tabel-cantik thead th { background: linear-gradient(180deg, #0284C7, #0369A1); color: white; font-weight: 700; padding: 11px 12px; text-align: left; white-space: nowrap; text-transform: capitalize; overflow: hidden; }
     .tabel-cantik thead th:first-child { border-top-left-radius: 14px; }
     .tabel-cantik thead th:last-child { border-top-right-radius: 14px; }
-    .tabel-cantik tbody td { padding: 9px 12px; border-bottom: 1px solid #E0F2FE; color: #334155; white-space: nowrap; }
+    .tabel-cantik tbody td { padding: 10px 12px; border-bottom: 1px solid #E0F2FE; color: #334155; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .tabel-cantik tbody tr:nth-child(even) td { background: #F0F9FF; }
     .tabel-cantik tbody tr:hover td { background: #E0F2FE !important; }
     .tabel-cantik td.num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
     .tabel-cantik td.gap-plus { color: #16A34A; font-weight: 800; }
     .tabel-cantik td.gap-minus { color: #DC2626; font-weight: 800; }
-    .badge-sukses { background: #DCFCE7; color: #166534; padding: 4px 10px; border-radius: 100px; font-weight: 700; font-size: 12px; white-space: nowrap; }
-    .badge-bahaya { background: #FEE2E2; color: #991B1B; padding: 4px 10px; border-radius: 100px; font-weight: 700; font-size: 12px; white-space: nowrap; }
-    .badge-netral { background: #F1F5F9; color: #475569; padding: 4px 10px; border-radius: 100px; font-weight: 700; font-size: 12px; white-space: nowrap; }
+    .badge-sukses { background: #DCFCE7; color: #166534; padding: 4px 10px; border-radius: 100px; font-weight: 700; font-size: 12px; white-space: nowrap; display: inline-block; min-width: 92px; text-align: center; }
+    .badge-bahaya { background: #FEE2E2; color: #991B1B; padding: 4px 10px; border-radius: 100px; font-weight: 700; font-size: 12px; white-space: nowrap; display: inline-block; min-width: 92px; text-align: center; }
+    .badge-netral { background: #F1F5F9; color: #475569; padding: 4px 10px; border-radius: 100px; font-weight: 700; font-size: 12px; white-space: nowrap; display: inline-block; min-width: 92px; text-align: center; }
     .sticky-wrap { overflow-x: auto; max-width: 100%; border: 1px solid #BAE6FD; border-radius: 14px; box-shadow: 0 2px 10px rgba(2,132,199,0.06); }
     .sticky-table { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; font-size: 13px; }
     .sticky-table th, .sticky-table td { padding: 9px 12px; border-bottom: 1px solid #E0F2FE; border-right: 1px solid #E0F2FE; white-space: nowrap; text-align: right; }
@@ -185,16 +186,16 @@ st.markdown("""
     .stock-date-box { background: #F0F9FF; border: 1px solid #BAE6FD; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
     .baris-total-grup td { background: #E0F2FE !important; font-weight: 800 !important; color: #0C4A6E !important; border-top: 2px solid #0284C7 !important; border-bottom: 2px solid #0284C7 !important; }
     .baris-total-grup td:first-child { border-left: 4px solid #0284C7 !important; }
-    /* HTML MURNI - TOTAL yang bisa diklik, persis kayak baris tabel */
-    .grup-details { border: 1px solid #BAE6FD; border-radius: 14px; margin-bottom: 8px; overflow: hidden; background: white; }
+    .grup-details { border: 1px solid #BAE6FD; border-radius: 12px; margin-bottom: 6px; overflow: hidden; background: white; box-shadow: 0 1px 4px rgba(2,132,199,0.05); }
     .grup-summary { list-style: none; cursor: pointer; display: block; }
     .grup-summary::-webkit-details-marker { display: none; }
-    .grup-summary:hover .baris-total-grup td { background: #BAE6FD !important; }
-    .grup-details[open] .grup-summary .baris-total-grup td { background: #BAE6FD !important; }
-    .tabel-total-klik { border: none !important; box-shadow: none !important; }
+    .grup-summary:hover .baris-total-grup td { background: #D6EDFD !important; }
+    .grup-details[open] .grup-summary .baris-total-grup td { background: #D6EDFD !important; }
+    .tabel-total-klik { border: none !important; box-shadow: none !important; margin: 0 !important; }
     .tabel-total-klik td { border-bottom: none !important; }
-    .grup-isi { border-top: 1px solid #E0F2FE; padding: 0px; }
+    .grup-isi { border-top: 1px solid #E0F2FE; }
     .grup-isi table { border: none; }
+    .grup-isi td:first-child { padding-left: 22px; color: #475569; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -296,7 +297,6 @@ with tab_gap:
     </div>
     """, unsafe_allow_html=True)
 
-    # === GAP+NG - HTML MURNI, KLIK BARIS TOTALNYA ===
     per_line = filtered.groupby("line")[["plan","actual","ng"]].sum().reset_index()
     per_line["gap"] = per_line["actual"] - per_line["plan"]
     per_line["achievement"] = (per_line["actual"] / per_line["plan"].replace(0, pd.NA) * 100).fillna(0).round(2)
@@ -306,7 +306,7 @@ with tab_gap:
 
     st.markdown('<div class="section-box">', unsafe_allow_html=True)
     st.subheader("🏭 GAP + NG Per Line - Klik Baris TOTAL-nya")
-    st.caption("Klik baris TOTAL-nya langsung, bukan tombol. Klik FIP - TOTAL, baru muncul FIP A, FIP B...")
+    st.caption("Klik baris TOTAL-nya langsung, baru muncul FIP A, FIP B...")
     col_u1, col_u2 = st.columns([1, 1])
     with col_u1:
         urut_line = st.selectbox("Urutkan Berdasar:", ["Nama Line A-Z", "GAP Paling Defisit (Kecil ke Besar)", "GAP Paling Surplus (Besar ke Kecil)", "NG Paling Banyak"], key="urut_line")
@@ -315,8 +315,7 @@ with tab_gap:
     if cari_line:
         per_line = per_line[per_line["line"].astype(str).str.contains(cari_line, case=False, na=False) | per_line["grup"].astype(str).str.contains(cari_line, case=False, na=False)]
 
-    # Header kolom - 1x aja di atas
-    st.markdown('<div class="tabel-wrap"><table class="tabel-cantik"><thead><tr><th>Line</th><th>Plan</th><th>Actual</th><th>GAP</th><th>Achievement</th><th>NG</th><th>NG Rate</th><th>Status</th></tr></thead></table></div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="tabel-wrap"><table class="tabel-cantik">{COLGROUP}<thead><tr><th>Line</th><th>Plan</th><th>Actual</th><th>GAP</th><th>Achievement</th><th>NG</th><th>NG Rate</th><th>Status</th></tr></thead></table></div>', unsafe_allow_html=True)
 
     daftar_grup_sorted = sorted(per_line["grup"].unique().tolist())
     if urut_line == "GAP Paling Defisit (Kecil ke Besar)":
