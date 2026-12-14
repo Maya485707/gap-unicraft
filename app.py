@@ -153,7 +153,6 @@ with tab_gap:
     </div>
     """, unsafe_allow_html=True)
 
-    # ===== HITUNG DATA DULU BUAT TABEL & GRAFIK =====
     col_sort1, col_sort2 = st.columns([1, 2])
     with col_sort1:
         urut_line = st.selectbox("Urutkan Berdasar:", ["Nama Line A-Z", "Nama Line Z-A", "GAP Paling Defisit (Kecil ke Besar)", "GAP Paling Surplus (Besar ke Kecil)", "NG Paling Banyak", "Achievement Terendah", "Achievement Tertinggi"], key="urut_line")
@@ -192,7 +191,6 @@ with tab_gap:
     daily["gap"] = daily["actual"] - daily["plan"]
     daily["tanggal"] = daily["tanggal"].astype(str)
 
-    # ===== 1. TABEL DI ATAS =====
     st.markdown('<div class="section-box">', unsafe_allow_html=True)
     st.subheader("🏭 GAP + NG Per Line - Semua Line")
     st.dataframe(per_line, use_container_width=True, hide_index=True)
@@ -205,19 +203,18 @@ with tab_gap:
     detail["gap"] = detail["actual"] - detail["plan"]; detail = detail.sort_values("gap").head(20)
     st.dataframe(detail, use_container_width=True, hide_index=True)
     st.download_button("⬇️ Download Defisit Top 20 (Excel)", data=download_excel(detail, "defisit"), file_name="GAP_Defisit_Top20.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_def")
-    st.subheader("❌ Detail NG Paling Banyak (Top 20)")
-    detail_ng = filtered.groupby(["line","project","part_number","part_name"])[["plan","actual","ng"]].sum().reset_index()
-    detail_ng["gap"] = detail_ng["actual"] - detail_ng["plan"]; detail_ng = detail_ng.sort_values("ng", ascending=False).head(20)
-    st.dataframe(detail_ng, use_container_width=True, hide_index=True)
-    st.download_button("⬇️ Download NG Top 20 (Excel)", data=download_excel(detail_ng, "ng_top"), file_name="NG_Top20.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_ngtop")
     st.subheader("🟢 Detail Paling Surplus (Top 20)")
     detail2 = filtered.groupby(["line","project","part_number","part_name"])[["plan","actual","ng"]].sum().reset_index()
     detail2["gap"] = detail2["actual"] - detail2["plan"]; detail2 = detail2.sort_values("gap", ascending=False).head(20)
     st.dataframe(detail2, use_container_width=True, hide_index=True)
     st.download_button("⬇️ Download Surplus Top 20 (Excel)", data=download_excel(detail2, "surplus"), file_name="GAP_Surplus_Top20.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_sur")
+    st.subheader("❌ Detail NG Paling Banyak (Top 20)")
+    detail_ng = filtered.groupby(["line","project","part_number","part_name"])[["plan","actual","ng"]].sum().reset_index()
+    detail_ng["gap"] = detail_ng["actual"] - detail_ng["plan"]; detail_ng = detail_ng.sort_values("ng", ascending=False).head(20)
+    st.dataframe(detail_ng, use_container_width=True, hide_index=True)
+    st.download_button("⬇️ Download NG Top 20 (Excel)", data=download_excel(detail_ng, "ng_top"), file_name="NG_Top20.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_ngtop")
     st.markdown('</div>', unsafe_allow_html=True)
 
-    # ===== 2. SEMUA DIAGRAM PINDAH KE BAWAH =====
     st.markdown("## 📊 Semua Diagram - Di Bawah")
     st.caption("Scroll ke bawah buat liat grafiknya min 👇")
 
