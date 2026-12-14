@@ -67,6 +67,19 @@ def buat_tabel_sticky(df_tabel):
     html += '</tbody></table></div>'
     return html
 
+def ambil_grup_line(nama_line):
+    # FIP A -> FIP, GR C -> GR, Tanzou Cutting -> Tanzou
+    # Kalau cuma 1 kata, pake kata itu
+    kata = str(nama_line).strip().split()
+    if len(kata) == 0:
+        return str(nama_line)
+    # Tanzou Cutting -> Tanzou, FIP A -> FIP
+    if len(kata) >= 2 and len(kata[1]) <= 2 and kata[1].isalpha():
+        return kata[0]
+    if kata[0].lower() in ["tanzou","fip","gr"]:
+        return kata[0]
+    return kata[0]
+
 st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
@@ -128,6 +141,7 @@ st.markdown("""
     .sticky-table tbody tr:nth-child(even) td { background: #F0F9FF; }
     .sticky-table tbody tr:nth-child(even) td:nth-child(1), .sticky-table tbody tr:nth-child(even) td:nth-child(2), .sticky-table tbody tr:nth-child(even) td:nth-child(3), .sticky-table tbody tr:nth-child(even) td:nth-child(4) { background: #F0F9FF; }
     .stock-date-box { background: #F0F9FF; border: 1px solid #BAE6FD; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .grup-line { background: #F0F9FF; border: 1px solid #BAE6FD; border-radius: 12px; padding: 10px 14px; margin-bottom: 8px; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -185,8 +199,9 @@ if uploaded:
 else:
     st.info("👆 Upload dulu file Excel di sidebar (klik ▶ 1. Input Data).")
     df = pd.DataFrame([
-        {"tanggal": date(2026,12,1), "line":"Tanzou Cutting","project":"D17N","part_number":"333244-55230","part_name":"Shaft D17N","plan":3600,"actual":3618,"ng":12},
-        {"tanggal": date(2026,12,2), "line":"GR C","project":"D21N","part_number":"33242-BZ060","part_name":"Shaft D21N","plan":3330,"actual":977,"ng":25},
+        {"tanggal": date(2026,12,1), "line":"FIP A","project":"D17N","part_number":"333244-55230","part_name":"Shaft D17N","plan":3600,"actual":3618,"ng":12},
+        {"tanggal": date(2026,12,2), "line":"FIP B","project":"D21N","part_number":"33242-BZ060","part_name":"Shaft D21N","plan":3330,"actual":977,"ng":25},
+        {"tanggal": date(2026,12,2), "line":"GR C","project":"D21N","part_number":"33242-BZ060","part_name":"Shaft D21N","plan":1000,"actual":900,"ng":5},
     ])
     stock_raw = None
     ng_monitor = "NG (Contoh)"
@@ -233,28 +248,39 @@ with tab_gap:
         urut_line = st.selectbox("Urutkan Berdasar:", ["Nama Line A-Z", "Nama Line Z-A", "GAP Paling Defisit (Kecil ke Besar)", "GAP Paling Surplus (Besar ke Kecil)", "NG Paling Banyak", "Achievement Terendah", "Achievement Tertinggi"], key="urut_line")
     with col_sort2:
         cari_line = st.text_input("🔍 Cari Line", placeholder="Contoh: FIP, GR, Tanzou...", key="cari_line")
+
+    # === GAP+NG PER LINE - GRUP, KLIK BUAT LIAT RINCIAN ===
     per_line = filtered.groupby("line")[["plan","actual","ng"]].sum().reset_index()
     per_line["gap"] = per_line["actual"] - per_line["plan"]
     per_line["achievement"] = (per_line["actual"] / per_line["plan"].replace(0, pd.NA) * 100).fillna(0)
     per_line["achievement"] = per_line["achievement"].round(2)
     per_line["ng_rate"] = (per_line["ng"] / per_line["actual"].replace(0, pd.NA) * 100).fillna(0).round(2)
     per_line["status"] = per_line["gap"].apply(lambda x: "🟢 Surplus" if x > 0 else ("🔴 Shortage" if x < 0 else "⚪ Pas"))
+    per_line["grup"] = per_line["line"].apply(ambil_grup_line)
     if cari_line:
-        per_line = per_line[per_line["line"].astype(str).str.contains(cari_line, case=False, na=False)]
+        per_line = per_line[per_line["line"].astype(str).str.contains(cari_line, case=False, na=False) | per_line["grup"].astype(str).str.contains(cari_line, case=False, na=False)]
+
+    # Tabel total per GRUP (FIP, GR, Tanzou, dst)
+    per_grup = per_line.groupby("grup")[["plan","actual","ng"]].sum().reset_index()
+    per_grup["gap"] = per_grup["actual"] - per_grup["plan"]
+    per_grup["achievement"] = (per_grup["actual"] / per_grup["plan"].replace(0, pd.NA) * 100).fillna(0).round(2)
+    per_grup["ng_rate"] = (per_grup["ng"] / per_grup["actual"].replace(0, pd.NA) * 100).fillna(0).round(2)
+    per_grup["status"] = per_grup["gap"].apply(lambda x: "🟢 Surplus" if x > 0 else ("🔴 Shortage" if x < 0 else "⚪ Pas"))
+    per_grup = per_grup.rename(columns={"grup": "Grup Line"})
     if urut_line == "Nama Line A-Z":
-        per_line = per_line.sort_values("line", ascending=True)
+        per_grup = per_grup.sort_values("Grup Line", ascending=True)
     elif urut_line == "Nama Line Z-A":
-        per_line = per_line.sort_values("line", ascending=False)
+        per_grup = per_grup.sort_values("Grup Line", ascending=False)
     elif urut_line == "GAP Paling Defisit (Kecil ke Besar)":
-        per_line = per_line.sort_values("gap", ascending=True)
+        per_grup = per_grup.sort_values("gap", ascending=True)
     elif urut_line == "GAP Paling Surplus (Besar ke Kecil)":
-        per_line = per_line.sort_values("gap", ascending=False)
+        per_grup = per_grup.sort_values("gap", ascending=False)
     elif urut_line == "NG Paling Banyak":
-        per_line = per_line.sort_values("ng", ascending=False)
+        per_grup = per_grup.sort_values("ng", ascending=False)
     elif urut_line == "Achievement Terendah":
-        per_line = per_line.sort_values("achievement", ascending=True)
+        per_grup = per_grup.sort_values("achievement", ascending=True)
     else:
-        per_line = per_line.sort_values("achievement", ascending=False)
+        per_grup = per_grup.sort_values("achievement", ascending=False)
 
     pilihan_grafik = st.selectbox("Pilih Line yang mau diliat grafiknya (di bawah):", ["Semua Line (Total)"] + sorted(filtered["line"].unique().tolist()))
     if pilihan_grafik == "Semua Line (Total)":
@@ -267,9 +293,31 @@ with tab_gap:
     daily["tanggal"] = daily["tanggal"].astype(str)
 
     st.markdown('<div class="section-box">', unsafe_allow_html=True)
-    st.subheader("🏭 GAP + NG Per Line - Semua Line")
-    st.markdown(buat_tabel_cantik(per_line, kolom_angka=["plan","actual","ng","gap","achievement","ng_rate"]), unsafe_allow_html=True)
-    st.download_button("⬇️ Download GAP + NG Per Line (Excel)", data=download_excel(per_line, "gap_ng_per_line"), file_name="GAP_NG_Per_Line.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_perline")
+    st.subheader("🏭 GAP + NG Per Grup Line - Klik ▶️ Buat Liat Rincian")
+    st.caption("Contoh: FIP totalnya dulu, klik ▶️ FIP baru muncul FIP A, FIP B, FIP C...")
+    st.markdown(buat_tabel_cantik(per_grup, kolom_angka=["plan","actual","ng","gap","achievement","ng_rate"]), unsafe_allow_html=True)
+    st.download_button("⬇️ Download GAP + NG Per Grup Line (Excel)", data=download_excel(per_grup, "gap_ng_per_grup"), file_name="GAP_NG_Per_Grup_Line.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_perline")
+
+    # Rincian per grup - expander
+    st.markdown("---")
+    st.markdown("**👇 Klik grup di bawah buat liat rincian per line:**")
+    for _, grow in per_grup.iterrows():
+        nama_grup = grow["Grup Line"]
+        gap_grup = grow["gap"]
+        emoji_grup = "🟢" if gap_grup > 0 else ("🔴" if gap_grup < 0 else "⚪")
+        detail_grup = per_line[per_line["grup"] == nama_grup].copy()
+        # Urutin detail sesuai pilihan
+        if urut_line == "GAP Paling Defisit (Kecil ke Besar)":
+            detail_grup = detail_grup.sort_values("gap")
+        elif urut_line == "GAP Paling Surplus (Besar ke Kecil)":
+            detail_grup = detail_grup.sort_values("gap", ascending=False)
+        elif urut_line == "NG Paling Banyak":
+            detail_grup = detail_grup.sort_values("ng", ascending=False)
+        else:
+            detail_grup = detail_grup.sort_values("line")
+        detail_grup_show = detail_grup[["line","plan","actual","gap","achievement","ng","ng_rate","status"]]
+        with st.expander(f"{emoji_grup} {nama_grup} - Plan {grow['plan']:,.0f} | Actual {grow['actual']:,.0f} | GAP {gap_grup:+,.0f} | NG {grow['ng']:,.0f}  (klik buat liat FIP A, FIP B, dst)"):
+            st.markdown(buat_tabel_cantik(detail_grup_show, kolom_angka=["plan","actual","gap","achievement","ng","ng_rate"]), unsafe_allow_html=True)
     st.markdown('</div>', unsafe_allow_html=True)
 
     st.markdown('<div class="section-box">', unsafe_allow_html=True)
@@ -347,7 +395,7 @@ with tab_gap:
 with tab_stock:
     st.markdown('<div class="section-box">', unsafe_allow_html=True)
     st.subheader("📦 Cek Stock Part Harian")
-    st.caption("Search bisa pake: Part Name / Part Number / Project / Line + pilih tanggal tertentu")
+    st.caption("Search bisa pake: Part Name / Part Number / Project / Line + Pilih Tanggal")
     if uploaded and stock_raw is not None:
         monitor_vals = stock_raw["Monitoring"].dropna().unique().tolist()
         stock_candidates = [m for m in monitor_vals if "stock" in str(m).lower() or "ending" in str(m).lower() or "balance" in str(m).lower() or "sisa" in str(m).lower()]
@@ -358,28 +406,25 @@ with tab_stock:
             st.success(f"Data stock dari Monitoring = `{stock_monitor}`")
             stock_df = transform(stock_raw, "stock", stock_monitor)
             stock_df = stock_df[(stock_df["line"].isin(sel_lines)) & (stock_df["tanggal"] >= date_range[0]) & (stock_df["tanggal"] <= date_range[1])]
-
             st.markdown('<div class="stock-date-box">', unsafe_allow_html=True)
-            st.markdown("**📅 Cari Stock di Tanggal Tertentu**")
+            st.markdown("**📅 Pilih Tanggal**")
             col_tgl1, col_tgl2, col_tgl3 = st.columns([1, 2, 1])
             with col_tgl1:
-                mode_tgl = st.radio("Mode:", ["Semua Tanggal", "Tanggal Tertentu"], horizontal=True, key="mode_tgl_stock")
+                mode_tgl = st.radio("Mode:", ["Semua Tanggal", "Pilih Tanggal"], horizontal=True, key="mode_tgl_stock")
             with col_tgl2:
                 cari = st.text_input("🔍 Cari Part Name / Part Number / Project / Line", placeholder="Contoh: Shaft / 333244 / D17N / FIP A", key="cari_stock")
             with col_tgl3:
                 sort_stock = st.selectbox("Urutkan", ["Stock Paling Kecil", "Stock Paling Besar", "Nama Part A-Z"], key="sort_stock")
             tgl_pilih = None
-            if mode_tgl == "Tanggal Tertentu":
+            if mode_tgl == "Pilih Tanggal":
                 daftar_tgl = sorted(stock_df["tanggal"].unique().tolist())
-                tgl_pilih = st.selectbox("📅 Pilih Tanggal Stock:", daftar_tgl, index=len(daftar_tgl)-1, format_func=lambda x: x.strftime("%d %b %Y"))
+                tgl_pilih = st.selectbox("📅 Pilih Tanggal:", daftar_tgl, index=len(daftar_tgl)-1, format_func=lambda x: x.strftime("%d %b %Y"))
                 st.info(f"Menampilkan stock tanggal **{tgl_pilih.strftime('%d %b %Y')}** aja min.")
             st.markdown('</div>', unsafe_allow_html=True)
-
             if tgl_pilih is not None:
                 stock_view = stock_df[stock_df["tanggal"] == tgl_pilih].copy()
             else:
                 stock_view = stock_df.copy()
-
             if cari:
                 mask = (
                     stock_view["part_number"].astype(str).str.contains(cari, case=False, na=False) |
@@ -388,7 +433,6 @@ with tab_stock:
                     stock_view["line"].astype(str).str.contains(cari, case=False, na=False)
                 )
                 stock_view = stock_view[mask].copy()
-
             if len(stock_view) > 0:
                 if tgl_pilih is not None:
                     tampil = stock_view[["part_name","part_number","line","project","stock"]].copy()
