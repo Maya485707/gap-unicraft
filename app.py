@@ -1,12 +1,12 @@
 import streamlit as st
 import pandas as pd
 import plotly.express as px
-from datetime import date
+from datetime import date, datetime
 import os
 from io import BytesIO
 import requests
 
-st.set_page_config(page_title="GAP Produksi - UNICRAFT NAGURA INDONESIA", layout="wide", page_icon="📊")
+st.set_page_config(page_title="GAP Produksi - UNICRAFT NAGURA INDONESIA", layout="wide", page_icon="📊", initial_sidebar_state="expanded")
 
 def download_excel(df, nama_file):
     output = BytesIO()
@@ -18,31 +18,61 @@ def download_excel(df, nama_file):
             ws.column_dimensions[col[0].column_letter].width = min(max_len + 4, 40)
     return output.getvalue()
 
+# ===== STYLE BARU - LEBIH MODERN =====
 st.markdown("""
 <style>
-    .stApp { background: linear-gradient(180deg, #EFF6FF 0%, #DBEAFE 35%, #F8FAFC 100%); }
-    .main { background: transparent; }
-    .header-blue { background: linear-gradient(90deg, #0B3D91 0%, #1D4ED8 45%, #38BDF8 100%); padding: 22px 28px; border-radius: 18px; color: white; box-shadow: 0 10px 25px rgba(29,78,216,0.35); margin-bottom: 16px; }
-    .header-blue h1 { margin: 0; font-size: 30px; font-weight: 800; }
-    .header-blue p { margin: 6px 0 0 0; opacity: 0.92; font-size: 14px; }
-    .badge-blue { background: rgba(255,255,255,0.22); padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; }
-    div[data-testid="stMetric"] { background: white; padding: 18px; border-radius: 16px; border: 1px solid #BFDBFE; border-left: 6px solid #2563EB; box-shadow: 0 4px 14px rgba(37,99,235,0.10); }
-    div[data-testid="stMetricLabel"] { font-size: 13px; color: #1E40AF; font-weight: 700; text-transform: uppercase; }
-    div[data-testid="stMetricValue"] { font-size: 28px; color: #0B3D91; font-weight: 800; }
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+    html, body, [class*="css"] { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .stApp { background: linear-gradient(180deg, #EAF2FF 0%, #F1F5FF 30%, #F8FAFC 100%); }
+    .block-container { padding-top: 18px; padding-bottom: 30px; max-width: 1400px; }
+    /* HEADER */
+    .header-new {
+        background: linear-gradient(135deg, #0B2A6B 0%, #1D4ED8 45%, #0EA5E9 100%);
+        padding: 24px 28px; border-radius: 20px; color: white;
+        box-shadow: 0 12px 30px rgba(29,78,216,0.30); margin-bottom: 18px;
+        display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    }
+    .header-new h1 { margin: 0; font-size: 30px; font-weight: 800; line-height: 1.1; letter-spacing: -0.5px; }
+    .header-new p { margin: 8px 0 0 0; opacity: 0.9; font-size: 14px; }
+    .badge-new { background: rgba(255,255,255,0.20); border: 1px solid rgba(255,255,255,0.25); padding: 6px 13px; border-radius: 100px; font-size: 11px; font-weight: 800; letter-spacing: 0.8px; display: inline-block; }
+    .header-date { background: white; color: #0B3D91; border-radius: 14px; padding: 12px 16px; text-align: right; min-width: 170px; box-shadow: 0 4px 14px rgba(0,0,0,0.10); }
+    .header-date b { font-size: 16px; display: block; }
+    .header-date span { font-size: 12px; color: #64748B; }
+    /* KPI CARD */
+    .kpi-row { display: flex; gap: 14px; margin-bottom: 14px; }
+    .kpi { flex: 1; background: white; border-radius: 18px; padding: 18px 20px; border: 1px solid #E2E8F0; box-shadow: 0 4px 16px rgba(15,23,42,0.06); position: relative; overflow: hidden; }
+    .kpi::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; }
+    .kpi-blue::after { background: #2563EB; } .kpi-cyan::after { background: #06B6D4; }
+    .kpi-green::after { background: #16A34A; } .kpi-orange::after { background: #F59E0B; }
+    .kpi label { font-size: 12px; font-weight: 800; letter-spacing: 0.7px; color: #64748B; text-transform: uppercase; }
+    .kpi .val { font-size: 30px; font-weight: 800; color: #0F172A; margin: 6px 0 2px 0; line-height: 1; }
+    .kpi .sub { font-size: 12px; color: #94A3B8; }
+    .kpi .icon { position: absolute; right: 14px; top: 14px; font-size: 26px; opacity: 0.9; }
+    /* NG CARD */
+    .ng-row { display: flex; gap: 14px; margin-bottom: 18px; }
+    .ng-card2 { flex: 1; background: linear-gradient(135deg, #FEF2F2, #FFFFFF); border: 1px solid #FECACA; border-radius: 18px; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; }
+    .ng-card2 b { color: #991B1B; font-size: 14px; }
+    .ng-card2 .big { font-size: 30px; font-weight: 800; color: #991B1B; line-height: 1; margin-top: 6px; }
+    .ng-card2 .small { font-size: 12px; color: #7F1D1D; opacity: 0.8; }
+    .ng-icon { font-size: 38px; }
+    /* TABS & BUTTON */
+    button[data-baseweb="tab"] { font-size: 15px; font-weight: 700; color: #475569; padding: 10px 20px; border-radius: 12px 12px 0 0; }
+    button[data-baseweb="tab"][aria-selected="true"] { color: white !important; background: #1D4ED8 !important; box-shadow: 0 4px 12px rgba(29,78,216,0.3); }
+    .stDownloadButton button, .stButton button { background: linear-gradient(90deg, #1D4ED8, #0EA5E9) !important; color: white !important; border: none !important; border-radius: 12px !important; font-weight: 700 !important; padding: 11px 18px !important; box-shadow: 0 6px 16px rgba(29,78,216,0.25) !important; }
+    section[data-testid="stSidebar"] { background: white; border-right: 1px solid #E2E8F0; }
+    section[data-testid="stSidebar"] .block-container { padding-top: 20px; }
     h2, h3 { color: #0B3D91 !important; }
-    h3 { border-left: 6px solid #2563EB; padding-left: 12px; }
-    button[data-baseweb="tab"] { font-size: 16px; font-weight: 700; color: #475569; padding: 12px 22px; }
-    button[data-baseweb="tab"][aria-selected="true"] { color: white !important; background: #2563EB !important; }
-    .stDownloadButton button, .stButton button { background: linear-gradient(90deg, #1D4ED8, #38BDF8) !important; color: white !important; border: none !important; border-radius: 10px !important; font-weight: 700 !important; padding: 10px 18px !important; box-shadow: 0 4px 12px rgba(37,99,235,0.30) !important; }
-    section[data-testid="stSidebar"] { background: linear-gradient(180deg, #FFFFFF 0%, #EFF6FF 100%); border-right: 2px solid #BFDBFE; }
-    .ng-card { background: #FEF2F2; border: 1px solid #FECACA; border-left: 6px solid #DC2626; border-radius: 14px; padding: 16px; }
-    .ng-card b { color: #991B1B; }
+    h3 { border-left: 6px solid #2563EB; padding-left: 12px; font-size: 19px !important; }
+    div[data-testid="stDataFrame"] { border-radius: 14px; overflow: hidden; border: 1px solid #E2E8F0; }
+    .section-box { background: white; border-radius: 18px; padding: 18px; border: 1px solid #E2E8F0; box-shadow: 0 4px 16px rgba(15,23,42,0.05); margin-bottom: 16px; }
+    .footer { text-align: center; color: #94A3B8; font-size: 12px; margin-top: 20px; }
 </style>
 """, unsafe_allow_html=True)
 
-st.markdown("""<div class="header-blue"><div><span class="badge-blue">PT UNICRAFT NAGURA INDONESIA • MONITORING PRODUKSI</span><h1>📊 Dashboard GAP Plan vs Actual</h1><p>GAP = Actual - Plan | 🟢 Surplus • 🔴 Shortage • ❌ NG</p></div></div>""", unsafe_allow_html=True)
+# HEADER BARU
+today_str = datetime.now().strftime("%d %b %Y")
+st.markdown(f"""<div class="header-new"><div><span class="badge-new">PT UNICRAFT NAGURA INDONESIA • MONITORING PRODUKSI</span><h1>📊 Dashboard GAP<br>Plan vs Actual</h1><p>GAP = Actual - Plan &nbsp;•&nbsp; 🟢 Surplus &nbsp; 🔴 Shortage &nbsp; ❌ NG</p></div><div class="header-date"><b>{today_str}</b><span>Update Terakhir • Hari Ini</span><br><span style="color:#16A34A; font-weight:700;">● Live Dashboard</span></div></div>""", unsafe_allow_html=True)
 
-# --- 1. INPUT DATA DISEMBUNYIKAN DALAM EXPANDER ---
 with st.sidebar.expander("1. Input Data", expanded=False):
     uploaded = st.file_uploader("Upload Excel Monitoring", type=["xlsx"])
 
@@ -92,7 +122,7 @@ if uploaded:
         st.sidebar.warning("⚠️ Data NG belum ketemu di Excel.")
     stock_raw = actual_raw.copy()
 else:
-    st.info("👆 Upload dulu file Excel di sidebar.")
+    st.info("👆 Upload dulu file Excel di sidebar (klik ▶ 1. Input Data).")
     df = pd.DataFrame([
         {"tanggal": date(2026,12,1), "line":"Tanzou Cutting","project":"D17N","part_number":"333244-55230","part_name":"Shaft D17N","plan":3600,"actual":3618,"ng":12},
         {"tanggal": date(2026,12,2), "line":"GR C","project":"D21N","part_number":"33242-BZ060","part_name":"Shaft D21N","plan":3330,"actual":977,"ng":25},
@@ -122,17 +152,23 @@ with tab_gap:
     total_plan = filtered["plan"].sum(); total_actual = filtered["actual"].sum(); total_gap = total_actual - total_plan
     total_ng = filtered["ng"].sum(); ach = total_actual / total_plan * 100 if total_plan else 0
     ng_rate_total = total_ng / total_actual * 100 if total_actual else 0
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("🎯 Total Plan", f"{total_plan:,.0f} pcs")
-    c2.metric("✅ Total Actual", f"{total_actual:,.0f} pcs")
-    c3.metric("⚖️ Total GAP", f"{total_gap:+,.0f} pcs", delta=f"{total_gap:+,.0f}")
-    c4.metric("🏆 Achievement", f"{ach:.1f}%")
-    col_ng1, col_ng2 = st.columns(2)
-    with col_ng1:
-        st.markdown(f"""<div class="ng-card">❌ <b>Total NG</b><br><span style="font-size:28px; font-weight:800; color:#991B1B;">{total_ng:,.0f} pcs</span><br><span style="color:#7F1D1D;">Dari Total Actual {total_actual:,.0f} pcs</span></div>""", unsafe_allow_html=True)
-    with col_ng2:
-        st.markdown(f"""<div class="ng-card">📉 <b>NG Rate</b><br><span style="font-size:28px; font-weight:800; color:#991B1B;">{ng_rate_total:.2f}%</span><br><span style="color:#7F1D1D;">NG / Actual x 100%</span></div>""", unsafe_allow_html=True)
-    st.markdown("---")
+    gap_color = "#16A34A" if total_gap >= 0 else "#DC2626"
+    gap_emoji = "🟢" if total_gap >= 0 else "🔴"
+    # KPI BARU - KARTU CANTIK
+    st.markdown(f"""
+    <div class="kpi-row">
+        <div class="kpi kpi-blue"><span class="icon">🎯</span><label>Total Plan</label><div class="val">{total_plan:,.0f}</div><div class="sub">pcs • Target Produksi</div></div>
+        <div class="kpi kpi-cyan"><span class="icon">✅</span><label>Total Actual</label><div class="val">{total_actual:,.0f}</div><div class="sub">pcs • Realisasi</div></div>
+        <div class="kpi kpi-green"><span class="icon">{gap_emoji}</span><label>Total GAP</label><div class="val" style="color:{gap_color}">{total_gap:+,.0f}</div><div class="sub">pcs • Actual - Plan</div></div>
+        <div class="kpi kpi-orange"><span class="icon">🏆</span><label>Achievement</label><div class="val">{ach:.1f}%</div><div class="sub">Actual / Plan x 100%</div></div>
+    </div>
+    <div class="ng-row">
+        <div class="ng-card2"><div><b>❌ TOTAL NG</b><div class="big">{total_ng:,.0f} pcs</div><div class="small">Dari Total Actual {total_actual:,.0f} pcs</div></div><div class="ng-icon">🚨</div></div>
+        <div class="ng-card2"><div><b>📉 NG RATE</b><div class="big">{ng_rate_total:.2f}%</div><div class="small">NG / Actual x 100%</div></div><div class="ng-icon">📉</div></div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.markdown('<div class="section-box">', unsafe_allow_html=True)
     st.subheader("🏭 GAP + NG Per Line - Semua Line")
     col_sort1, col_sort2 = st.columns([1, 2])
     with col_sort1:
@@ -163,7 +199,9 @@ with tab_gap:
         per_line = per_line.sort_values("achievement", ascending=False)
     st.dataframe(per_line, use_container_width=True, hide_index=True)
     st.download_button("⬇️ Download GAP + NG Per Line (Excel)", data=download_excel(per_line, "gap_ng_per_line"), file_name="GAP_NG_Per_Line.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_perline")
-    st.markdown("---")
+    st.markdown('</div>', unsafe_allow_html=True)
+
+    st.markdown('<div class="section-box">', unsafe_allow_html=True)
     st.subheader("📈 Plan vs Actual + NG Harian Per Line")
     pilihan_grafik = st.selectbox("Pilih Line yang mau diliat grafiknya:", ["Semua Line (Total)"] + sorted(filtered["line"].unique().tolist()))
     if pilihan_grafik == "Semua Line (Total)":
@@ -186,6 +224,9 @@ with tab_gap:
         fig2.update_traces(texttemplate='%{y:+,.0f}', textposition='outside')
         st.plotly_chart(fig2, use_container_width=True)
     st.download_button("⬇️ Download GAP + NG Harian (Excel)", data=download_excel(daily, "gap_ng_harian"), file_name="GAP_NG_Harian.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_daily")
+    st.markdown('</div>', unsafe_allow_html=True)
+
+    st.markdown('<div class="section-box">', unsafe_allow_html=True)
     st.subheader("❌ Grafik NG Saja")
     col_ng_a, col_ng_b = st.columns(2)
     with col_ng_a:
@@ -199,13 +240,15 @@ with tab_gap:
         fig_ng_line = px.bar(daily_line_ng, x="tanggal", y="ng", color="line", barmode="group", title="NG Per Line Per Hari - Tiap Warna 1 Line", template="plotly_white", labels={"ng":"NG (pcs)", "tanggal":"Tanggal", "line":"Nama Line"})
         fig_ng_line.update_layout(height=380)
         st.plotly_chart(fig_ng_line, use_container_width=True)
-    st.subheader("📊 Actual Per Line")
+    st.markdown('</div>', unsafe_allow_html=True)
+
+    st.markdown('<div class="section-box">', unsafe_allow_html=True)
+    st.subheader("📊 Actual Per Line & GAP Per Line")
     daily_line = filtered.groupby(["tanggal","line"])[["plan","actual"]].sum().reset_index()
     daily_line["tanggal"] = daily_line["tanggal"].astype(str)
     fig_line = px.bar(daily_line, x="tanggal", y="actual", color="line", barmode="group", title="Actual Per Line Per Hari", template="plotly_white", labels={"actual":"Actual (pcs)", "tanggal":"Tanggal", "line":"Nama Line"}, color_discrete_sequence=px.colors.sequential.Blues_r)
     fig_line.update_layout(height=420)
     st.plotly_chart(fig_line, use_container_width=True)
-    st.subheader("📊 Grafik GAP Per Line")
     fig3 = px.bar(per_line, x="gap", y="line", orientation="h", title=f"GAP Per Line - Urut: {urut_line}", color="gap", color_continuous_scale=["#DC2626","#DBEAFE","#1D4ED8"], template="plotly_white", hover_data=["plan","actual","ng","achievement","status"])
     fig3.update_layout(height=max(350, len(per_line)*35))
     st.plotly_chart(fig3, use_container_width=True)
@@ -213,6 +256,9 @@ with tab_gap:
     fig_ng_line2.update_layout(height=max(350, len(per_line)*35))
     fig_ng_line2.update_traces(texttemplate='%{x:,.0f}', textposition='outside')
     st.plotly_chart(fig_ng_line2, use_container_width=True)
+    st.markdown('</div>', unsafe_allow_html=True)
+
+    st.markdown('<div class="section-box">', unsafe_allow_html=True)
     st.subheader("🔴 Detail Paling Defisit (Top 20)")
     detail = filtered.groupby(["line","project","part_number","part_name"])[["plan","actual","ng"]].sum().reset_index()
     detail["gap"] = detail["actual"] - detail["plan"]; detail = detail.sort_values("gap").head(20)
@@ -228,8 +274,10 @@ with tab_gap:
     detail2["gap"] = detail2["actual"] - detail2["plan"]; detail2 = detail2.sort_values("gap", ascending=False).head(20)
     st.dataframe(detail2, use_container_width=True, hide_index=True)
     st.download_button("⬇️ Download Surplus Top 20 (Excel)", data=download_excel(detail2, "surplus"), file_name="GAP_Surplus_Top20.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_sur")
+    st.markdown('</div>', unsafe_allow_html=True)
 
 with tab_stock:
+    st.markdown('<div class="section-box">', unsafe_allow_html=True)
     st.subheader("📦 Cek Stock Part Harian")
     st.caption("Search bisa pake: Part Number / Nama Part / Project / Line")
     if uploaded and stock_raw is not None:
@@ -281,11 +329,11 @@ with tab_stock:
                 st.warning("Tidak ketemu. Coba ketik yang lain, misal D17N atau FIP A.")
     else:
         st.info("Upload Excel dulu biar menu Stock muncul.")
+    st.markdown('</div>', unsafe_allow_html=True)
 
 st.divider()
 st.subheader("📩 Kirim ke Telegram")
 st.write("Pencet tombol ini, laporan langsung masuk ke Telegram.")
-
 if st.button("🚀 Kirim Laporan ke Telegram"):
     try:
         token = st.secrets["TELEGRAM_TOKEN"]
@@ -301,4 +349,4 @@ if st.button("🚀 Kirim Laporan ke Telegram"):
         st.error(f"Error: {e}")
         st.info("Pastikan TELEGRAM_TOKEN & TELEGRAM_CHAT_ID udah diisi di Settings > Secrets Streamlit ya min")
 
-st.caption("PT UNICRAFT NAGURA INDONESIA • Made for Monitoring Produksi • Nuansa Biru • NG Merah")
+st.markdown('<div class="footer">PT UNICRAFT NAGURA INDONESIA • Made for Monitoring Produksi • Nuansa Biru • NG Merah</div>', unsafe_allow_html=True)
