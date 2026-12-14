@@ -18,9 +18,40 @@ def download_excel(df, nama_file):
             ws.column_dimensions[col[0].column_letter].width = min(max_len + 4, 40)
     return output.getvalue()
 
+def buat_tabel_cantik(df_tabel, kolom_angka=[]):
+    cols = df_tabel.columns.tolist()
+    html = '<div class="tabel-wrap"><table class="tabel-cantik"><thead><tr>'
+    for c in cols:
+        html += f'<th>{c}</th>'
+    html += '</tr></thead><tbody>'
+    for _, row in df_tabel.iterrows():
+        html += '<tr>'
+        for c in cols:
+            v = row[c]
+            cls = ""
+            txt = str(v)
+            if c in kolom_angka and isinstance(v, (int, float)):
+                txt = f"{v:,.2f}" if c in ["achievement","ng_rate"] else f"{v:,.0f}"
+                cls = "num"
+                if c == "gap":
+                    cls += " gap-plus" if v > 0 else (" gap-minus" if v < 0 else "")
+            if c == "status":
+                if "Surplus" in str(v):
+                    txt = '<span class="badge-sukses">🟢 Surplus</span>'
+                elif "Shortage" in str(v):
+                    txt = '<span class="badge-bahaya">🔴 Shortage</span>'
+                else:
+                    txt = '<span class="badge-netral">⚪ Pas</span>'
+                html += f'<td>{txt}</td>'
+                continue
+            html += f'<td class="{cls}">{txt}</td>'
+        html += '</tr>'
+    html += '</tbody></table></div>'
+    return html
+
 def buat_tabel_sticky(df_tabel):
     cols = df_tabel.columns.tolist()
-    html = '<div class="sticky-wrap"><table class="sticky-table"><thead><tr>'
+    html = '<div class="sticky-wrap"><table class="sticky-table tabel-cantik"><thead><tr>'
     for c in cols:
         html += f'<th>{c}</th>'
     html += '</tr></thead><tbody>'
@@ -29,7 +60,7 @@ def buat_tabel_sticky(df_tabel):
         for c in cols:
             v = row[c]
             if isinstance(v, (int, float)):
-                html += f'<td>{v:,.0f}</td>'
+                html += f'<td class="num">{v:,.0f}</td>'
             else:
                 html += f'<td>{v}</td>'
         html += '</tr>'
@@ -68,13 +99,27 @@ st.markdown("""
     button[data-baseweb="tab"][aria-selected="true"] { color: white !important; background: #0284C7 !important; border-radius: 12px 12px 0 0 !important; }
     .stDownloadButton button, .stButton button { background: linear-gradient(90deg, #0284C7, #38BDF8) !important; color: white !important; border: none !important; border-radius: 12px !important; font-weight: 700 !important; padding: 11px 18px !important; box-shadow: 0 6px 16px rgba(2,132,199,0.25) !important; }
     section[data-testid="stSidebar"] { background: linear-gradient(180deg, #FFFFFF 0%, #E0F2FE 100%); border-right: 2px solid #BAE6FD; }
-    div[data-testid="stDataFrame"] { border-radius: 14px; overflow: hidden; border: 1px solid #E0F2FE; }
     .footer { text-align: center; color: #94A3B8; font-size: 12px; margin-top: 18px; }
     .footer b { color: #0284C7; }
+    /* TABEL CANTIK */
+    .tabel-wrap { overflow-x: auto; border: 1px solid #BAE6FD; border-radius: 14px; box-shadow: 0 2px 10px rgba(2,132,199,0.06); }
+    .tabel-cantik { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; background: white; }
+    .tabel-cantik thead th { background: linear-gradient(180deg, #0284C7, #0369A1); color: white; font-weight: 700; padding: 11px 12px; text-align: left; white-space: nowrap; text-transform: capitalize; }
+    .tabel-cantik thead th:first-child { border-top-left-radius: 14px; }
+    .tabel-cantik thead th:last-child { border-top-right-radius: 14px; }
+    .tabel-cantik tbody td { padding: 9px 12px; border-bottom: 1px solid #E0F2FE; color: #334155; white-space: nowrap; }
+    .tabel-cantik tbody tr:nth-child(even) td { background: #F0F9FF; }
+    .tabel-cantik tbody tr:hover td { background: #E0F2FE !important; }
+    .tabel-cantik td.num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+    .tabel-cantik td.gap-plus { color: #16A34A; font-weight: 800; }
+    .tabel-cantik td.gap-minus { color: #DC2626; font-weight: 800; }
+    .badge-sukses { background: #DCFCE7; color: #166534; padding: 4px 10px; border-radius: 100px; font-weight: 700; font-size: 12px; white-space: nowrap; }
+    .badge-bahaya { background: #FEE2E2; color: #991B1B; padding: 4px 10px; border-radius: 100px; font-weight: 700; font-size: 12px; white-space: nowrap; }
+    .badge-netral { background: #F1F5F9; color: #475569; padding: 4px 10px; border-radius: 100px; font-weight: 700; font-size: 12px; white-space: nowrap; }
     /* TABEL STICKY - 4 KOLOM KIRI FREEZE */
-    .sticky-wrap { overflow-x: auto; max-width: 100%; border: 1px solid #BAE6FD; border-radius: 12px; }
+    .sticky-wrap { overflow-x: auto; max-width: 100%; border: 1px solid #BAE6FD; border-radius: 14px; box-shadow: 0 2px 10px rgba(2,132,199,0.06); }
     .sticky-table { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; font-size: 13px; }
-    .sticky-table th, .sticky-table td { padding: 8px 10px; border-bottom: 1px solid #E0F2FE; border-right: 1px solid #E0F2FE; white-space: nowrap; text-align: right; }
+    .sticky-table th, .sticky-table td { padding: 9px 12px; border-bottom: 1px solid #E0F2FE; border-right: 1px solid #E0F2FE; white-space: nowrap; text-align: right; }
     .sticky-table th:nth-child(1), .sticky-table td:nth-child(1), .sticky-table th:nth-child(2), .sticky-table td:nth-child(2), .sticky-table th:nth-child(3), .sticky-table td:nth-child(3), .sticky-table th:nth-child(4), .sticky-table td:nth-child(4) { text-align: left; }
     .sticky-table thead th { background: #0284C7; color: white; font-weight: 700; position: sticky; top: 0; z-index: 3; }
     .sticky-table th:nth-child(1), .sticky-table td:nth-child(1) { position: sticky; left: 0; z-index: 2; background: white; min-width: 140px; }
@@ -224,7 +269,7 @@ with tab_gap:
 
     st.markdown('<div class="section-box">', unsafe_allow_html=True)
     st.subheader("🏭 GAP + NG Per Line - Semua Line")
-    st.dataframe(per_line, use_container_width=True, hide_index=True)
+    st.markdown(buat_tabel_cantik(per_line, kolom_angka=["plan","actual","ng","gap","achievement","ng_rate"]), unsafe_allow_html=True)
     st.download_button("⬇️ Download GAP + NG Per Line (Excel)", data=download_excel(per_line, "gap_ng_per_line"), file_name="GAP_NG_Per_Line.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_perline")
     st.markdown('</div>', unsafe_allow_html=True)
 
@@ -232,17 +277,17 @@ with tab_gap:
     st.subheader("🔴 Detail Paling Defisit (Top 20)")
     detail = filtered.groupby(["line","project","part_number","part_name"])[["plan","actual","ng"]].sum().reset_index()
     detail["gap"] = detail["actual"] - detail["plan"]; detail = detail.sort_values("gap").head(20)
-    st.dataframe(detail, use_container_width=True, hide_index=True)
+    st.markdown(buat_tabel_cantik(detail, kolom_angka=["plan","actual","ng","gap"]), unsafe_allow_html=True)
     st.download_button("⬇️ Download Defisit Top 20 (Excel)", data=download_excel(detail, "defisit"), file_name="GAP_Defisit_Top20.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_def")
     st.subheader("🟢 Detail Paling Surplus (Top 20)")
     detail2 = filtered.groupby(["line","project","part_number","part_name"])[["plan","actual","ng"]].sum().reset_index()
     detail2["gap"] = detail2["actual"] - detail2["plan"]; detail2 = detail2.sort_values("gap", ascending=False).head(20)
-    st.dataframe(detail2, use_container_width=True, hide_index=True)
+    st.markdown(buat_tabel_cantik(detail2, kolom_angka=["plan","actual","ng","gap"]), unsafe_allow_html=True)
     st.download_button("⬇️ Download Surplus Top 20 (Excel)", data=download_excel(detail2, "surplus"), file_name="GAP_Surplus_Top20.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_sur")
     st.subheader("❌ Detail NG Paling Banyak (Top 20)")
     detail_ng = filtered.groupby(["line","project","part_number","part_name"])[["plan","actual","ng"]].sum().reset_index()
     detail_ng["gap"] = detail_ng["actual"] - detail_ng["plan"]; detail_ng = detail_ng.sort_values("ng", ascending=False).head(20)
-    st.dataframe(detail_ng, use_container_width=True, hide_index=True)
+    st.markdown(buat_tabel_cantik(detail_ng, kolom_angka=["plan","actual","ng","gap"]), unsafe_allow_html=True)
     st.download_button("⬇️ Download NG Top 20 (Excel)", data=download_excel(detail_ng, "ng_top"), file_name="NG_Top20.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_ngtop")
     st.markdown('</div>', unsafe_allow_html=True)
 
