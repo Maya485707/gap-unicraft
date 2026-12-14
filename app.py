@@ -120,8 +120,8 @@ st.markdown("""
     .sticky-table th, .sticky-table td { padding: 9px 12px; border-bottom: 1px solid #E0F2FE; border-right: 1px solid #E0F2FE; white-space: nowrap; text-align: right; }
     .sticky-table th:nth-child(1), .sticky-table td:nth-child(1), .sticky-table th:nth-child(2), .sticky-table td:nth-child(2), .sticky-table th:nth-child(3), .sticky-table td:nth-child(3), .sticky-table th:nth-child(4), .sticky-table td:nth-child(4) { text-align: left; }
     .sticky-table thead th { background: #0284C7; color: white; font-weight: 700; position: sticky; top: 0; z-index: 3; }
-    .sticky-table th:nth-child(1), .sticky-table td:nth-child(1) { position: sticky; left: 0; z-index: 2; background: white; min-width: 140px; }
-    .sticky-table th:nth-child(2), .sticky-table td:nth-child(2) { position: sticky; left: 140px; z-index: 2; background: white; min-width: 170px; }
+    .sticky-table th:nth-child(1), .sticky-table td:nth-child(1) { position: sticky; left: 0; z-index: 2; background: white; min-width: 170px; }
+    .sticky-table th:nth-child(2), .sticky-table td:nth-child(2) { position: sticky; left: 170px; z-index: 2; background: white; min-width: 140px; }
     .sticky-table th:nth-child(3), .sticky-table td:nth-child(3) { position: sticky; left: 310px; z-index: 2; background: white; min-width: 110px; }
     .sticky-table th:nth-child(4), .sticky-table td:nth-child(4) { position: sticky; left: 420px; z-index: 2; background: white; min-width: 90px; box-shadow: 2px 0 6px rgba(0,0,0,0.06); }
     .sticky-table thead th:nth-child(1), .sticky-table thead th:nth-child(2), .sticky-table thead th:nth-child(3), .sticky-table thead th:nth-child(4) { z-index: 4; background: #0284C7; }
@@ -274,17 +274,20 @@ with tab_gap:
 
     st.markdown('<div class="section-box">', unsafe_allow_html=True)
     st.subheader("🔴 Detail Paling Defisit (Top 20)")
-    detail = filtered.groupby(["line","project","part_number","part_name"])[["plan","actual","ng"]].sum().reset_index()
+    detail = filtered.groupby(["line","project","part_name","part_number"])[["plan","actual","ng"]].sum().reset_index()
+    detail = detail[["line","project","part_name","part_number","plan","actual","ng"]]
     detail["gap"] = detail["actual"] - detail["plan"]; detail = detail.sort_values("gap").head(20)
     st.markdown(buat_tabel_cantik(detail, kolom_angka=["plan","actual","ng","gap"]), unsafe_allow_html=True)
     st.download_button("⬇️ Download Defisit Top 20 (Excel)", data=download_excel(detail, "defisit"), file_name="GAP_Defisit_Top20.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_def")
     st.subheader("🟢 Detail Paling Surplus (Top 20)")
-    detail2 = filtered.groupby(["line","project","part_number","part_name"])[["plan","actual","ng"]].sum().reset_index()
+    detail2 = filtered.groupby(["line","project","part_name","part_number"])[["plan","actual","ng"]].sum().reset_index()
+    detail2 = detail2[["line","project","part_name","part_number","plan","actual","ng"]]
     detail2["gap"] = detail2["actual"] - detail2["plan"]; detail2 = detail2.sort_values("gap", ascending=False).head(20)
     st.markdown(buat_tabel_cantik(detail2, kolom_angka=["plan","actual","ng","gap"]), unsafe_allow_html=True)
     st.download_button("⬇️ Download Surplus Top 20 (Excel)", data=download_excel(detail2, "surplus"), file_name="GAP_Surplus_Top20.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_sur")
     st.subheader("❌ Detail NG Paling Banyak (Top 20)")
-    detail_ng = filtered.groupby(["line","project","part_number","part_name"])[["plan","actual","ng"]].sum().reset_index()
+    detail_ng = filtered.groupby(["line","project","part_name","part_number"])[["plan","actual","ng"]].sum().reset_index()
+    detail_ng = detail_ng[["line","project","part_name","part_number","plan","actual","ng"]]
     detail_ng["gap"] = detail_ng["actual"] - detail_ng["plan"]; detail_ng = detail_ng.sort_values("ng", ascending=False).head(20)
     st.markdown(buat_tabel_cantik(detail_ng, kolom_angka=["plan","actual","ng","gap"]), unsafe_allow_html=True)
     st.download_button("⬇️ Download NG Top 20 (Excel)", data=download_excel(detail_ng, "ng_top"), file_name="NG_Top20.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_ngtop")
@@ -344,7 +347,7 @@ with tab_gap:
 with tab_stock:
     st.markdown('<div class="section-box">', unsafe_allow_html=True)
     st.subheader("📦 Cek Stock Part Harian")
-    st.caption("Search bisa pake: Part Number / Nama Part / Project / Line + pilih tanggal tertentu")
+    st.caption("Search bisa pake: Part Name / Part Number / Project / Line + pilih tanggal tertentu")
     if uploaded and stock_raw is not None:
         monitor_vals = stock_raw["Monitoring"].dropna().unique().tolist()
         stock_candidates = [m for m in monitor_vals if "stock" in str(m).lower() or "ending" in str(m).lower() or "balance" in str(m).lower() or "sisa" in str(m).lower()]
@@ -356,14 +359,13 @@ with tab_stock:
             stock_df = transform(stock_raw, "stock", stock_monitor)
             stock_df = stock_df[(stock_df["line"].isin(sel_lines)) & (stock_df["tanggal"] >= date_range[0]) & (stock_df["tanggal"] <= date_range[1])]
 
-            # === BARU: CARI STOCK PER TANGGAL TERTENTU ===
             st.markdown('<div class="stock-date-box">', unsafe_allow_html=True)
             st.markdown("**📅 Cari Stock di Tanggal Tertentu**")
             col_tgl1, col_tgl2, col_tgl3 = st.columns([1, 2, 1])
             with col_tgl1:
                 mode_tgl = st.radio("Mode:", ["Semua Tanggal", "Tanggal Tertentu"], horizontal=True, key="mode_tgl_stock")
             with col_tgl2:
-                cari = st.text_input("🔍 Cari Part Number / Nama Part / Project / Line", placeholder="Contoh: 333244 / Shaft / D17N / FIP A", key="cari_stock")
+                cari = st.text_input("🔍 Cari Part Name / Part Number / Project / Line", placeholder="Contoh: Shaft / 333244 / D17N / FIP A", key="cari_stock")
             with col_tgl3:
                 sort_stock = st.selectbox("Urutkan", ["Stock Paling Kecil", "Stock Paling Besar", "Nama Part A-Z"], key="sort_stock")
             tgl_pilih = None
@@ -373,7 +375,6 @@ with tab_stock:
                 st.info(f"Menampilkan stock tanggal **{tgl_pilih.strftime('%d %b %Y')}** aja min.")
             st.markdown('</div>', unsafe_allow_html=True)
 
-            # Filter tanggal tertentu kalau dipilih
             if tgl_pilih is not None:
                 stock_view = stock_df[stock_df["tanggal"] == tgl_pilih].copy()
             else:
@@ -390,8 +391,7 @@ with tab_stock:
 
             if len(stock_view) > 0:
                 if tgl_pilih is not None:
-                    # TAMPILAN TANGGAL TERTENTU - TABEL SIMPLE, GAK PERLU GESER
-                    tampil = stock_view[["part_number","part_name","line","project","stock"]].copy()
+                    tampil = stock_view[["part_name","part_number","line","project","stock"]].copy()
                     tampil = tampil.rename(columns={"stock": f"Stock {tgl_pilih.strftime('%d %b %Y')}"})
                     if sort_stock == "Stock Paling Kecil":
                         tampil = tampil.sort_values(f"Stock {tgl_pilih.strftime('%d %b %Y')}")
@@ -402,8 +402,7 @@ with tab_stock:
                     st.markdown(buat_tabel_cantik(tampil, kolom_angka=[f"Stock {tgl_pilih.strftime('%d %b %Y')}"]), unsafe_allow_html=True)
                     st.download_button("⬇️ Download Stock Tanggal Ini (Excel)", data=download_excel(tampil, "stock_tgl"), file_name=f"Stock_{tgl_pilih}.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_stock_tgl")
                 else:
-                    # TAMPILAN SEMUA TANGGAL - TABEL STICKY
-                    pivot = stock_view.pivot_table(index=["line","project","part_number","part_name"], columns="tanggal", values="stock", aggfunc="sum").fillna(0)
+                    pivot = stock_view.pivot_table(index=["line","project","part_name","part_number"], columns="tanggal", values="stock", aggfunc="sum").fillna(0)
                     last_col = pivot.columns.max(); pivot["Stock Terakhir"] = pivot[last_col]; pivot = pivot.reset_index()
                     if sort_stock == "Stock Paling Kecil":
                         pivot = pivot.sort_values("Stock Terakhir")
@@ -411,17 +410,17 @@ with tab_stock:
                         pivot = pivot.sort_values("Stock Terakhir", ascending=False)
                     else:
                         pivot = pivot.sort_values("part_name")
-                    kolom_depan = ["part_number", "part_name", "line", "project"]
+                    kolom_depan = ["part_name", "part_number", "line", "project"]
                     kolom_lain = [c for c in pivot.columns if c not in kolom_depan]
                     pivot_sticky = pivot[kolom_depan + kolom_lain]
                     st.markdown(buat_tabel_sticky(pivot_sticky), unsafe_allow_html=True)
-                    st.caption("👈 Geser ke kanan, Part Number, Part Name, Line & Project tetep diem di kiri.")
+                    st.caption("👈 Geser ke kanan, Part Name, Part Number, Line & Project tetep diem di kiri.")
                     st.download_button("⬇️ Download Stock (Excel Rapi)", data=download_excel(pivot, "stock"), file_name="Stock_Part.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_stock")
                 st.markdown("---")
                 st.markdown("**📊 Grafik Stock 1 Part - Di Bawah**")
-                pilihan_part = st.selectbox("Pilih part buat liat grafik harian", stock_view["part_number"].astype(str) + " - " + stock_view["part_name"].astype(str))
+                pilihan_part = st.selectbox("Pilih part buat liat grafik harian", stock_view["part_name"].astype(str) + " - " + stock_view["part_number"].astype(str))
                 if pilihan_part:
-                    kode = pilihan_part.split(" - ")[0]
+                    kode = pilihan_part.split(" - ")[-1]
                     satu = stock_view[stock_view["part_number"].astype(str) == kode].sort_values("tanggal")
                     satu["tanggal_str"] = satu["tanggal"].astype(str)
                     fig_stock = px.line(satu, x="tanggal_str", y="stock", markers=True, title=f"Stock Harian: {pilihan_part}", template="plotly_white", color_discrete_sequence=["#0284C7"])
