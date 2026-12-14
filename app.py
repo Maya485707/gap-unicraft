@@ -19,6 +19,8 @@ def download_excel(df, nama_file):
     return output.getvalue()
 
 COLGROUP = '<colgroup><col style="width:20%"><col style="width:11%"><col style="width:11%"><col style="width:11%"><col style="width:12%"><col style="width:10%"><col style="width:11%"><col style="width:14%"></colgroup>'
+# Kolom buat tabel part: Project, Part Number, Part Name, Plan, Actual, GAP, Ach, NG, NG Rate, Status
+COLGROUP_PART = '<colgroup><col style="width:10%"><col style="width:16%"><col style="width:18%"><col style="width:8%"><col style="width:8%"><col style="width:8%"><col style="width:8%"><col style="width:7%"><col style="width:7%"><col style="width:10%"></colgroup>'
 
 def buat_tabel_cantik(df_tabel, kolom_angka=[]):
     cols = df_tabel.columns.tolist()
@@ -74,16 +76,12 @@ def buat_tabel_sticky(df_tabel):
 def ambil_grup_line(nama_line):
     teks = str(nama_line).strip()
     teks_low = teks.lower()
-    # PPIC = Delivery + Incoming Material + Incoming HT + Outgoing HT
     if teks_low.startswith("delivery") or teks_low.startswith("incoming") or teks_low.startswith("outgoing"):
         return "PPIC"
-    # GR + TB + Polishing jadi satu GR & TB
     if teks_low.startswith("gr") or teks_low.startswith("tb") or teks_low.startswith("polishing"):
         return "GR & TB"
-    # STR + Washing + IHR + Jikitan jadi satu
     if teks_low.startswith("str") or teks_low.startswith("washing") or teks_low.startswith("ihr") or teks_low.startswith("jikitan"):
         return "STR-Washing-IHR-Jikitan"
-    # Tanzou + Star Cutting + Handpress jadi satu Tanzou
     if teks_low.startswith("tanzou") or teks_low.startswith("star") or teks_low.startswith("handpress"):
         return "Tanzou"
     kata = teks.split()
@@ -91,10 +89,26 @@ def ambil_grup_line(nama_line):
         return teks
     return kata[0]
 
-def buat_grup_html(nama_grup, tot_plan, tot_act, tot_gap, tot_ach, tot_ng, tot_ngrate, tot_status, df_rinci):
+def fmt_status(s):
+    if "Surplus" in str(s):
+        return '<span class="badge-sukses">🟢 Surplus</span>'
+    if "Shortage" in str(s):
+        return '<span class="badge-bahaya">🔴 Shortage</span>'
+    return '<span class="badge-netral">⚪ Pas</span>'
+
+def buat_tabel_part_html(df_part):
+    # df_part kolom: project, part_number, part_name, plan, actual, gap, achievement, ng, ng_rate, status
+    html = f'<div class="tabel-wrap tabel-part-wrap"><table class="tabel-cantik tabel-part">{COLGROUP_PART}<thead><tr><th>Project</th><th>Part Number</th><th>Part Name</th><th>Plan</th><th>Actual</th><th>GAP</th><th>Ach</th><th>NG</th><th>NG Rate</th><th>Status</th></tr></thead><tbody>'
+    for _, r in df_part.iterrows():
+        gap_cls = "gap-plus" if r["gap"] > 0 else ("gap-minus" if r["gap"] < 0 else "")
+        html += f'<tr><td>{r["project"]}</td><td>{r["part_number"]}</td><td>{r["part_name"]}</td><td class="num">{r["plan"]:,.0f}</td><td class="num">{r["actual"]:,.0f}</td><td class="num {gap_cls}">{r["gap"]:+,.0f}</td><td class="num">{r["achievement"]:.2f}</td><td class="num">{r["ng"]:,.0f}</td><td class="num">{r["ng_rate"]:.2f}</td><td>{fmt_status(r["status"])}</td></tr>'
+    html += '</tbody></table></div>'
+    return html
+
+def buat_grup_html(nama_grup, tot_plan, tot_act, tot_gap, tot_ach, tot_ng, tot_ngrate, tot_status, df_rinci, df_filtered_grup):
     emoji = "🟢" if tot_gap > 0 else ("🔴" if tot_gap < 0 else "⚪")
     gap_cls = "gap-plus" if tot_gap > 0 else ("gap-minus" if tot_gap < 0 else "")
-    status_html = '<span class="badge-sukses">🟢 Surplus</span>' if "Surplus" in tot_status else ('<span class="badge-bahaya">🔴 Shortage</span>' if "Shortage" in tot_status else '<span class="badge-netral">⚪ Pas</span>')
+    status_html = fmt_status(tot_status)
     html = f'''
     <details class="grup-details">
     <summary class="grup-summary">
@@ -111,29 +125,41 @@ def buat_grup_html(nama_grup, tot_plan, tot_act, tot_gap, tot_ach, tot_ng, tot_n
     </summary>
     <div class="grup-isi">
     '''
-    cols = df_rinci.columns.tolist()
-    html += f'<table class="tabel-cantik tabel-rinci">{COLGROUP}<tbody>'
-    for _, row in df_rinci.iterrows():
-        html += '<tr>'
-        for c in cols:
-            v = row[c]
-            if c in ["plan","actual","gap","achievement","ng","ng_rate"] and isinstance(v, (int, float)):
-                txt = f"{v:,.2f}" if c in ["achievement","ng_rate"] else f"{v:,.0f}"
-                cls = "num"
-                if c == "gap":
-                    cls += " gap-plus" if v > 0 else (" gap-minus" if v < 0 else "")
-                html += f'<td class="{cls}">{txt}</td>'
-            elif c == "status":
-                if "Surplus" in str(v):
-                    html += '<td><span class="badge-sukses">🟢 Surplus</span></td>'
-                elif "Shortage" in str(v):
-                    html += '<td><span class="badge-bahaya">🔴 Shortage</span></td>'
-                else:
-                    html += '<td><span class="badge-netral">⚪ Pas</span></td>'
-            else:
-                html += f'<td>{v}</td>'
-        html += '</tr>'
-    html += '</tbody></table></div></details>'
+    # LEVEL 2 - tiap Line bisa diklik lagi
+    for _, r in df_rinci.iterrows():
+        nama_line = str(r["line"]).replace("    ↳ ", "").strip()
+        gap_cls2 = "gap-plus" if r["gap"] > 0 else ("gap-minus" if r["gap"] < 0 else "")
+        emoji2 = "🟢" if r["gap"] > 0 else ("🔴" if r["gap"] < 0 else "⚪")
+        html += f'''
+        <details class="line-details">
+        <summary class="line-summary">
+        <table class="tabel-cantik tabel-total-klik">{COLGROUP}<tbody><tr>
+        <td>    ↳ {emoji2} {nama_line}</td>
+        <td class="num">{r["plan"]:,.0f}</td>
+        <td class="num">{r["actual"]:,.0f}</td>
+        <td class="num {gap_cls2}">{r["gap"]:+,.0f}</td>
+        <td class="num">{r["achievement"]:.2f}</td>
+        <td class="num">{r["ng"]:,.0f}</td>
+        <td class="num">{r["ng_rate"]:.2f}</td>
+        <td>{fmt_status(r["status"])}</td>
+        </tr></tbody></table>
+        </summary>
+        <div class="line-isi">
+        '''
+        # LEVEL 3 - Part No + GAP per line ini
+        df_line = df_filtered_grup[df_filtered_grup["line"] == nama_line]
+        if len(df_line) > 0:
+            df_part = df_line.groupby(["project","part_number","part_name"])[["plan","actual","ng"]].sum().reset_index()
+            df_part["gap"] = df_part["actual"] - df_part["plan"]
+            df_part["achievement"] = (df_part["actual"] / df_part["plan"].replace(0, pd.NA) * 100).fillna(0).round(2)
+            df_part["ng_rate"] = (df_part["ng"] / df_part["actual"].replace(0, pd.NA) * 100).fillna(0).round(2)
+            df_part["status"] = df_part["gap"].apply(lambda x: "Surplus" if x > 0 else ("Shortage" if x < 0 else "Pas"))
+            df_part = df_part.sort_values("gap")
+            html += buat_tabel_part_html(df_part)
+        else:
+            html += '<div style="padding:10px;color:#64748B;">Tidak ada part di line ini.</div>'
+        html += '</div></details>'
+    html += '</div></details>'
     return html
 
 st.markdown("""
@@ -208,7 +234,15 @@ st.markdown("""
     .tabel-total-klik td { border-bottom: none !important; }
     .grup-isi { border-top: 1px solid #E0F2FE; }
     .grup-isi table { border: none; }
-    .grup-isi td:first-child { padding-left: 22px; color: #475569; }
+    .line-details { border-bottom: 1px solid #E0F2FE; }
+    .line-summary { list-style: none; cursor: pointer; display: block; }
+    .line-summary::-webkit-details-marker { display: none; }
+    .line-summary:hover td { background: #E0F2FE !important; }
+    .line-details[open] .line-summary td { background: #E0F2FE !important; font-weight: 800; }
+    .line-isi { background: #F8FAFC; padding: 10px 10px 10px 22px; border-top: 1px solid #E0F2FE; }
+    .tabel-part-wrap { margin: 0; }
+    .tabel-part thead th { font-size: 12px; padding: 9px 8px; }
+    .tabel-part tbody td { font-size: 12px; padding: 8px 8px; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -318,13 +352,13 @@ with tab_gap:
     per_line["grup"] = per_line["line"].apply(ambil_grup_line)
 
     st.markdown('<div class="section-box">', unsafe_allow_html=True)
-    st.subheader("🏭 GAP + NG Per Line - Klik Baris TOTAL-nya")
-    st.caption("Klik baris TOTAL-nya langsung, baru muncul rinciannya. PPIC = Delivery + Incoming + Outgoing | GR & TB = GR + TB + Polishing | STR-Washing-IHR-Jikitan = STR + Washing + IHR + Jikitan | Tanzou = Tanzou + Star Cutting + Handpress")
+    st.subheader("🏭 GAP + NG Per Line - Klik TOTAL, Terus Klik Line-nya")
+    st.caption("Klik FIP - TOTAL, terus klik FIP B, baru muncul Part No + GAP-nya. PPIC = Delivery + Incoming + Outgoing | GR & TB = GR + TB + Polishing | STR-Washing-IHR-Jikitan = STR + Washing + IHR + Jikitan | Tanzou = Tanzou + Star Cutting + Handpress")
     col_u1, col_u2 = st.columns([1, 1])
     with col_u1:
         urut_line = st.selectbox("Urutkan Berdasar:", ["Nama Line A-Z", "GAP Paling Defisit (Kecil ke Besar)", "GAP Paling Surplus (Besar ke Kecil)", "NG Paling Banyak"], key="urut_line")
     with col_u2:
-        cari_line = st.text_input("🔍 Cari Line", placeholder="Contoh: FIP A, PPIC, GR & TB, Tanzou...", key="cari_line")
+        cari_line = st.text_input("🔍 Cari Line", placeholder="Contoh: FIP B, PPIC, GR & TB, Tanzou...", key="cari_line")
     if cari_line:
         per_line = per_line[per_line["line"].astype(str).str.contains(cari_line, case=False, na=False) | per_line["grup"].astype(str).str.contains(cari_line, case=False, na=False)]
 
@@ -357,7 +391,8 @@ with tab_gap:
         df_rinci = isi_grup.copy()
         df_rinci["line"] = "    ↳ " + df_rinci["line"].astype(str)
         df_rinci_show = df_rinci[["line","plan","actual","gap","achievement","ng","ng_rate","status"]]
-        semua_html_grup += buat_grup_html(nama_grup, tot_plan, tot_act, tot_gap, tot_ach, tot_ng, tot_ngrate, tot_status, df_rinci_show)
+        df_filtered_grup = filtered[filtered["line"].isin(isi_grup["line"].tolist())]
+        semua_html_grup += buat_grup_html(nama_grup, tot_plan, tot_act, tot_gap, tot_ach, tot_ng, tot_ngrate, tot_status, df_rinci_show, df_filtered_grup)
 
     st.markdown(semua_html_grup, unsafe_allow_html=True)
     st.download_button("⬇️ Download GAP + NG Per Line (Excel)", data=download_excel(per_line[["line","plan","actual","gap","achievement","ng","ng_rate","status"]], "gap_ng_per_line"), file_name="GAP_NG_Per_Line.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_perline")
