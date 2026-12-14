@@ -75,6 +75,53 @@ def ambil_grup_line(nama_line):
         return str(nama_line)
     return kata[0]
 
+def buat_grup_html(nama_grup, tot_plan, tot_act, tot_gap, tot_ach, tot_ng, tot_ngrate, tot_status, df_rinci):
+    # Baris TOTAL - ini yang diklik, tampilannya persis 1 baris tabel biru
+    emoji = "🟢" if tot_gap > 0 else ("🔴" if tot_gap < 0 else "⚪")
+    gap_cls = "gap-plus" if tot_gap > 0 else ("gap-minus" if tot_gap < 0 else "")
+    status_html = '<span class="badge-sukses">🟢 Surplus</span>' if "Surplus" in tot_status else ('<span class="badge-bahaya">🔴 Shortage</span>' if "Shortage" in tot_status else '<span class="badge-netral">⚪ Pas</span>')
+    html = f'''
+    <details class="grup-details">
+    <summary class="grup-summary">
+    <table class="tabel-cantik tabel-total-klik"><tbody><tr class="baris-total-grup">
+    <td>{emoji} {nama_grup} - TOTAL</td>
+    <td class="num">{tot_plan:,.0f}</td>
+    <td class="num">{tot_act:,.0f}</td>
+    <td class="num {gap_cls}">{tot_gap:+,.0f}</td>
+    <td class="num">{tot_ach:.2f}</td>
+    <td class="num">{tot_ng:,.0f}</td>
+    <td class="num">{tot_ngrate:.2f}</td>
+    <td>{status_html}</td>
+    </tr></tbody></table>
+    </summary>
+    <div class="grup-isi">
+    '''
+    # Rincian di dalemnya - tabel biasa
+    cols = df_rinci.columns.tolist()
+    html += '<table class="tabel-cantik"><tbody>'
+    for _, row in df_rinci.iterrows():
+        html += '<tr>'
+        for c in cols:
+            v = row[c]
+            if c in ["plan","actual","gap","achievement","ng","ng_rate"] and isinstance(v, (int, float)):
+                txt = f"{v:,.2f}" if c in ["achievement","ng_rate"] else f"{v:,.0f}"
+                cls = "num"
+                if c == "gap":
+                    cls += " gap-plus" if v > 0 else (" gap-minus" if v < 0 else "")
+                html += f'<td class="{cls}">{txt}</td>'
+            elif c == "status":
+                if "Surplus" in str(v):
+                    html += '<td><span class="badge-sukses">🟢 Surplus</span></td>'
+                elif "Shortage" in str(v):
+                    html += '<td><span class="badge-bahaya">🔴 Shortage</span></td>'
+                else:
+                    html += '<td><span class="badge-netral">⚪ Pas</span></td>'
+            else:
+                html += f'<td>{v}</td>'
+        html += '</tr>'
+    html += '</tbody></table></div></details>'
+    return html
+
 st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
@@ -138,12 +185,16 @@ st.markdown("""
     .stock-date-box { background: #F0F9FF; border: 1px solid #BAE6FD; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
     .baris-total-grup td { background: #E0F2FE !important; font-weight: 800 !important; color: #0C4A6E !important; border-top: 2px solid #0284C7 !important; border-bottom: 2px solid #0284C7 !important; }
     .baris-total-grup td:first-child { border-left: 4px solid #0284C7 !important; }
-    /* BARIS TOTAL YANG BISA DIKLIK - dibikin persis kayak baris TOTAL biru */
-    [data-testid="stExpander"] { border: 1px solid #BAE6FD !important; border-radius: 14px !important; margin-bottom: 8px !important; overflow: hidden; box-shadow: 0 2px 10px rgba(2,132,199,0.06); }
-    [data-testid="stExpander"] summary { background: #E0F2FE !important; padding: 0px !important; border-left: 4px solid #0284C7 !important; border-top: 2px solid #0284C7 !important; border-bottom: 2px solid #0284C7 !important; }
-    [data-testid="stExpander"] summary:hover { background: #BAE6FD !important; cursor: pointer; }
-    [data-testid="stExpander"] summary p { font-weight: 800 !important; color: #0C4A6E !important; font-size: 13px !important; margin: 0 !important; padding: 11px 12px !important; white-space: nowrap; }
-    [data-testid="stExpander"] summary svg { fill: #0284C7 !important; }
+    /* HTML MURNI - TOTAL yang bisa diklik, persis kayak baris tabel */
+    .grup-details { border: 1px solid #BAE6FD; border-radius: 14px; margin-bottom: 8px; overflow: hidden; background: white; }
+    .grup-summary { list-style: none; cursor: pointer; display: block; }
+    .grup-summary::-webkit-details-marker { display: none; }
+    .grup-summary:hover .baris-total-grup td { background: #BAE6FD !important; }
+    .grup-details[open] .grup-summary .baris-total-grup td { background: #BAE6FD !important; }
+    .tabel-total-klik { border: none !important; box-shadow: none !important; }
+    .tabel-total-klik td { border-bottom: none !important; }
+    .grup-isi { border-top: 1px solid #E0F2FE; padding: 0px; }
+    .grup-isi table { border: none; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -245,7 +296,7 @@ with tab_gap:
     </div>
     """, unsafe_allow_html=True)
 
-    # === GAP+NG - KLIK BARIS TOTALNYA LANGSUNG ===
+    # === GAP+NG - HTML MURNI, KLIK BARIS TOTALNYA ===
     per_line = filtered.groupby("line")[["plan","actual","ng"]].sum().reset_index()
     per_line["gap"] = per_line["actual"] - per_line["plan"]
     per_line["achievement"] = (per_line["actual"] / per_line["plan"].replace(0, pd.NA) * 100).fillna(0).round(2)
@@ -255,7 +306,7 @@ with tab_gap:
 
     st.markdown('<div class="section-box">', unsafe_allow_html=True)
     st.subheader("🏭 GAP + NG Per Line - Klik Baris TOTAL-nya")
-    st.caption("Klik baris TOTAL-nya langsung min, jangan tombol lain. Klik FIP - TOTAL, baru muncul FIP A, FIP B...")
+    st.caption("Klik baris TOTAL-nya langsung, bukan tombol. Klik FIP - TOTAL, baru muncul FIP A, FIP B...")
     col_u1, col_u2 = st.columns([1, 1])
     with col_u1:
         urut_line = st.selectbox("Urutkan Berdasar:", ["Nama Line A-Z", "GAP Paling Defisit (Kecil ke Besar)", "GAP Paling Surplus (Besar ke Kecil)", "NG Paling Banyak"], key="urut_line")
@@ -264,8 +315,8 @@ with tab_gap:
     if cari_line:
         per_line = per_line[per_line["line"].astype(str).str.contains(cari_line, case=False, na=False) | per_line["grup"].astype(str).str.contains(cari_line, case=False, na=False)]
 
-    # Header tabel biar keliatan kolomnya
-    st.markdown('<div style="background:#0284C7;color:white;padding:11px 12px;border-radius:14px 14px 0 0;font-weight:700;font-size:13px;">Line &nbsp;&nbsp;|&nbsp;&nbsp; Plan &nbsp;&nbsp;|&nbsp;&nbsp; Actual &nbsp;&nbsp;|&nbsp;&nbsp; GAP &nbsp;&nbsp;|&nbsp;&nbsp; Achievement &nbsp;&nbsp;|&nbsp;&nbsp; NG &nbsp;&nbsp;|&nbsp;&nbsp; NG Rate &nbsp;&nbsp;|&nbsp;&nbsp; Status &nbsp;&nbsp; <- Klik baris TOTAL di bawah ini</div>', unsafe_allow_html=True)
+    # Header kolom - 1x aja di atas
+    st.markdown('<div class="tabel-wrap"><table class="tabel-cantik"><thead><tr><th>Line</th><th>Plan</th><th>Actual</th><th>GAP</th><th>Achievement</th><th>NG</th><th>NG Rate</th><th>Status</th></tr></thead></table></div>', unsafe_allow_html=True)
 
     daftar_grup_sorted = sorted(per_line["grup"].unique().tolist())
     if urut_line == "GAP Paling Defisit (Kecil ke Besar)":
@@ -275,6 +326,7 @@ with tab_gap:
     elif urut_line == "NG Paling Banyak":
         daftar_grup_sorted = sorted(daftar_grup_sorted, key=lambda g: per_line[per_line["grup"]==g]["ng"].sum(), reverse=True)
 
+    semua_html_grup = ""
     for nama_grup in daftar_grup_sorted:
         isi_grup = per_line[per_line["grup"] == nama_grup].copy()
         tot_plan = isi_grup["plan"].sum(); tot_act = isi_grup["actual"].sum(); tot_ng = isi_grup["ng"].sum()
@@ -282,24 +334,20 @@ with tab_gap:
         tot_ach = (tot_act / tot_plan * 100) if tot_plan else 0
         tot_ngrate = (tot_ng / tot_act * 100) if tot_act else 0
         tot_status = "🟢 Surplus" if tot_gap > 0 else ("🔴 Shortage" if tot_gap < 0 else "⚪ Pas")
-        emoji_g = "🟢" if tot_gap > 0 else ("🔴" if tot_gap < 0 else "⚪")
+        if urut_line == "GAP Paling Defisit (Kecil ke Besar)":
+            isi_grup = isi_grup.sort_values("gap")
+        elif urut_line == "GAP Paling Surplus (Besar ke Kecil)":
+            isi_grup = isi_grup.sort_values("gap", ascending=False)
+        elif urut_line == "NG Paling Banyak":
+            isi_grup = isi_grup.sort_values("ng", ascending=False)
+        else:
+            isi_grup = isi_grup.sort_values("line")
+        df_rinci = isi_grup.copy()
+        df_rinci["line"] = "    ↳ " + df_rinci["line"].astype(str)
+        df_rinci_show = df_rinci[["line","plan","actual","gap","achievement","ng","ng_rate","status"]]
+        semua_html_grup += buat_grup_html(nama_grup, tot_plan, tot_act, tot_gap, tot_ach, tot_ng, tot_ngrate, tot_status, df_rinci_show)
 
-        # INI BARIS TOTALNYA - YANG DIKLIK LANGSUNG
-        judul_total = f"{emoji_g} {nama_grup} - TOTAL | Plan {tot_plan:,.0f} | Actual {tot_act:,.0f} | GAP {tot_gap:+,.0f} | Ach {tot_ach:.1f}% | NG {tot_ng:,.0f} | NG Rate {tot_ngrate:.2f}% | {tot_status}"
-        with st.expander(judul_total):
-            if urut_line == "GAP Paling Defisit (Kecil ke Besar)":
-                isi_grup = isi_grup.sort_values("gap")
-            elif urut_line == "GAP Paling Surplus (Besar ke Kecil)":
-                isi_grup = isi_grup.sort_values("gap", ascending=False)
-            elif urut_line == "NG Paling Banyak":
-                isi_grup = isi_grup.sort_values("ng", ascending=False)
-            else:
-                isi_grup = isi_grup.sort_values("line")
-            df_rinci = isi_grup.copy()
-            df_rinci["line"] = "    ↳ " + df_rinci["line"].astype(str)
-            df_rinci_show = df_rinci[["line","plan","actual","gap","achievement","ng","ng_rate","status"]]
-            st.markdown(buat_tabel_cantik(df_rinci_show, kolom_angka=["plan","actual","gap","achievement","ng","ng_rate"]), unsafe_allow_html=True)
-
+    st.markdown(semua_html_grup, unsafe_allow_html=True)
     st.download_button("⬇️ Download GAP + NG Per Line (Excel)", data=download_excel(per_line[["line","plan","actual","gap","achievement","ng","ng_rate","status"]], "gap_ng_per_line"), file_name="GAP_NG_Per_Line.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_perline")
     st.markdown('</div>', unsafe_allow_html=True)
 
