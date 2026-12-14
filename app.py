@@ -71,17 +71,19 @@ st.markdown("""
     div[data-testid="stDataFrame"] { border-radius: 14px; overflow: hidden; border: 1px solid #E0F2FE; }
     .footer { text-align: center; color: #94A3B8; font-size: 12px; margin-top: 18px; }
     .footer b { color: #0284C7; }
-    /* TABEL STICKY - KOLOM KIRI FREEZE */
+    /* TABEL STICKY - 4 KOLOM KIRI FREEZE */
     .sticky-wrap { overflow-x: auto; max-width: 100%; border: 1px solid #BAE6FD; border-radius: 12px; }
     .sticky-table { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; font-size: 13px; }
     .sticky-table th, .sticky-table td { padding: 8px 10px; border-bottom: 1px solid #E0F2FE; border-right: 1px solid #E0F2FE; white-space: nowrap; text-align: right; }
-    .sticky-table th:first-child, .sticky-table td:first-child { text-align: left; }
+    .sticky-table th:nth-child(1), .sticky-table td:nth-child(1), .sticky-table th:nth-child(2), .sticky-table td:nth-child(2), .sticky-table th:nth-child(3), .sticky-table td:nth-child(3), .sticky-table th:nth-child(4), .sticky-table td:nth-child(4) { text-align: left; }
     .sticky-table thead th { background: #0284C7; color: white; font-weight: 700; position: sticky; top: 0; z-index: 3; }
     .sticky-table th:nth-child(1), .sticky-table td:nth-child(1) { position: sticky; left: 0; z-index: 2; background: white; min-width: 140px; }
     .sticky-table th:nth-child(2), .sticky-table td:nth-child(2) { position: sticky; left: 140px; z-index: 2; background: white; min-width: 170px; }
-    .sticky-table thead th:nth-child(1), .sticky-table thead th:nth-child(2) { z-index: 4; background: #0284C7; }
+    .sticky-table th:nth-child(3), .sticky-table td:nth-child(3) { position: sticky; left: 310px; z-index: 2; background: white; min-width: 110px; }
+    .sticky-table th:nth-child(4), .sticky-table td:nth-child(4) { position: sticky; left: 420px; z-index: 2; background: white; min-width: 90px; box-shadow: 2px 0 6px rgba(0,0,0,0.06); }
+    .sticky-table thead th:nth-child(1), .sticky-table thead th:nth-child(2), .sticky-table thead th:nth-child(3), .sticky-table thead th:nth-child(4) { z-index: 4; background: #0284C7; }
     .sticky-table tbody tr:nth-child(even) td { background: #F0F9FF; }
-    .sticky-table tbody tr:nth-child(even) td:nth-child(1), .sticky-table tbody tr:nth-child(even) td:nth-child(2) { background: #F0F9FF; }
+    .sticky-table tbody tr:nth-child(even) td:nth-child(1), .sticky-table tbody tr:nth-child(even) td:nth-child(2), .sticky-table tbody tr:nth-child(even) td:nth-child(3), .sticky-table tbody tr:nth-child(even) td:nth-child(4) { background: #F0F9FF; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -333,12 +335,11 @@ with tab_stock:
                     pivot = pivot.sort_values("Stock Terakhir", ascending=False)
                 else:
                     pivot = pivot.sort_values("part_name")
-                # TABEL STICKY - PART NUMBER & NAMA PART DIAM
                 kolom_depan = ["part_number", "part_name", "line", "project"]
                 kolom_lain = [c for c in pivot.columns if c not in kolom_depan]
                 pivot_sticky = pivot[kolom_depan + kolom_lain]
                 st.markdown(buat_tabel_sticky(pivot_sticky), unsafe_allow_html=True)
-                st.caption("👈 Geser ke kanan, Part Number & Nama Part tetep diem di kiri.")
+                st.caption("👈 Geser ke kanan, Part Number, Part Name, Line & Project tetep diem di kiri.")
                 st.download_button("⬇️ Download Stock (Excel Rapi)", data=download_excel(pivot, "stock"), file_name="Stock_Part.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_stock")
                 st.markdown("---")
                 st.markdown("**📊 Grafik Stock 1 Part - Di Bawah**")
