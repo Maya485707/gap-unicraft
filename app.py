@@ -42,8 +42,9 @@ st.markdown("""
 
 st.markdown("""<div class="header-blue"><div><span class="badge-blue">PT UNICRAFT NAGURA INDONESIA • MONITORING PRODUKSI</span><h1>📊 Dashboard GAP Plan vs Actual</h1><p>GAP = Actual - Plan | 🟢 Surplus • 🔴 Shortage • ❌ NG</p></div></div>""", unsafe_allow_html=True)
 
-st.sidebar.header("1. Input Data")
-uploaded = st.sidebar.file_uploader("Upload Excel Monitoring", type=["xlsx"])
+# --- 1. INPUT DATA DISEMBUNYIKAN DALAM EXPANDER ---
+with st.sidebar.expander("1. Input Data", expanded=False):
+    uploaded = st.file_uploader("Upload Excel Monitoring", type=["xlsx"])
 
 @st.cache_data
 def load_from_excel(file):
