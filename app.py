@@ -18,7 +18,6 @@ def download_excel(df, nama_file):
             ws.column_dimensions[col[0].column_letter].width = min(max_len + 4, 40)
     return output.getvalue()
 
-# Lebar kolom dikunci biar sejajar semua - Line, Plan, Actual, GAP, Ach, NG, NG Rate, Status
 COLGROUP = '<colgroup><col style="width:20%"><col style="width:11%"><col style="width:11%"><col style="width:11%"><col style="width:12%"><col style="width:10%"><col style="width:11%"><col style="width:14%"></colgroup>'
 
 def buat_tabel_cantik(df_tabel, kolom_angka=[]):
@@ -73,9 +72,14 @@ def buat_tabel_sticky(df_tabel):
     return html
 
 def ambil_grup_line(nama_line):
-    kata = str(nama_line).strip().split()
+    teks = str(nama_line).strip()
+    teks_low = teks.lower()
+    # Delivery, Incoming Material, Incoming HT, Outgoing HT -> jadi 1 grup PPIC
+    if teks_low.startswith("delivery") or teks_low.startswith("incoming") or teks_low.startswith("outgoing"):
+        return "PPIC"
+    kata = teks.split()
     if len(kata) == 0:
-        return str(nama_line)
+        return teks
     return kata[0]
 
 def buat_grup_html(nama_grup, tot_plan, tot_act, tot_gap, tot_ach, tot_ng, tot_ngrate, tot_status, df_rinci):
@@ -306,12 +310,12 @@ with tab_gap:
 
     st.markdown('<div class="section-box">', unsafe_allow_html=True)
     st.subheader("🏭 GAP + NG Per Line - Klik Baris TOTAL-nya")
-    st.caption("Klik baris TOTAL-nya langsung, baru muncul FIP A, FIP B...")
+    st.caption("Klik baris TOTAL-nya langsung, baru muncul rinciannya. PPIC = Delivery + Incoming Material + Incoming HT + Outgoing HT")
     col_u1, col_u2 = st.columns([1, 1])
     with col_u1:
         urut_line = st.selectbox("Urutkan Berdasar:", ["Nama Line A-Z", "GAP Paling Defisit (Kecil ke Besar)", "GAP Paling Surplus (Besar ke Kecil)", "NG Paling Banyak"], key="urut_line")
     with col_u2:
-        cari_line = st.text_input("🔍 Cari Line", placeholder="Contoh: FIP A, GR C...", key="cari_line")
+        cari_line = st.text_input("🔍 Cari Line", placeholder="Contoh: FIP A, PPIC, Delivery...", key="cari_line")
     if cari_line:
         per_line = per_line[per_line["line"].astype(str).str.contains(cari_line, case=False, na=False) | per_line["grup"].astype(str).str.contains(cari_line, case=False, na=False)]
 
