@@ -68,16 +68,9 @@ def buat_tabel_sticky(df_tabel):
     return html
 
 def ambil_grup_line(nama_line):
-    # FIP A -> FIP, GR C -> GR, Tanzou Cutting -> Tanzou
-    # Kalau cuma 1 kata, pake kata itu
     kata = str(nama_line).strip().split()
     if len(kata) == 0:
         return str(nama_line)
-    # Tanzou Cutting -> Tanzou, FIP A -> FIP
-    if len(kata) >= 2 and len(kata[1]) <= 2 and kata[1].isalpha():
-        return kata[0]
-    if kata[0].lower() in ["tanzou","fip","gr"]:
-        return kata[0]
     return kata[0]
 
 st.markdown("""
@@ -141,7 +134,7 @@ st.markdown("""
     .sticky-table tbody tr:nth-child(even) td { background: #F0F9FF; }
     .sticky-table tbody tr:nth-child(even) td:nth-child(1), .sticky-table tbody tr:nth-child(even) td:nth-child(2), .sticky-table tbody tr:nth-child(even) td:nth-child(3), .sticky-table tbody tr:nth-child(even) td:nth-child(4) { background: #F0F9FF; }
     .stock-date-box { background: #F0F9FF; border: 1px solid #BAE6FD; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-    .grup-line { background: #F0F9FF; border: 1px solid #BAE6FD; border-radius: 12px; padding: 10px 14px; margin-bottom: 8px; }
+    .total-grup-box { background: linear-gradient(90deg, #E0F2FE, #F0F9FF); border: 1px solid #BAE6FD; border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -243,13 +236,7 @@ with tab_gap:
     </div>
     """, unsafe_allow_html=True)
 
-    col_sort1, col_sort2 = st.columns([1, 2])
-    with col_sort1:
-        urut_line = st.selectbox("Urutkan Berdasar:", ["Nama Line A-Z", "Nama Line Z-A", "GAP Paling Defisit (Kecil ke Besar)", "GAP Paling Surplus (Besar ke Kecil)", "NG Paling Banyak", "Achievement Terendah", "Achievement Tertinggi"], key="urut_line")
-    with col_sort2:
-        cari_line = st.text_input("🔍 Cari Line", placeholder="Contoh: FIP, GR, Tanzou...", key="cari_line")
-
-    # === GAP+NG PER LINE - GRUP, KLIK BUAT LIAT RINCIAN ===
+    # === GAP+NG PER LINE - DROPDOWN GRUP ===
     per_line = filtered.groupby("line")[["plan","actual","ng"]].sum().reset_index()
     per_line["gap"] = per_line["actual"] - per_line["plan"]
     per_line["achievement"] = (per_line["actual"] / per_line["plan"].replace(0, pd.NA) * 100).fillna(0)
@@ -257,30 +244,50 @@ with tab_gap:
     per_line["ng_rate"] = (per_line["ng"] / per_line["actual"].replace(0, pd.NA) * 100).fillna(0).round(2)
     per_line["status"] = per_line["gap"].apply(lambda x: "🟢 Surplus" if x > 0 else ("🔴 Shortage" if x < 0 else "⚪ Pas"))
     per_line["grup"] = per_line["line"].apply(ambil_grup_line)
-    if cari_line:
-        per_line = per_line[per_line["line"].astype(str).str.contains(cari_line, case=False, na=False) | per_line["grup"].astype(str).str.contains(cari_line, case=False, na=False)]
 
-    # Tabel total per GRUP (FIP, GR, Tanzou, dst)
-    per_grup = per_line.groupby("grup")[["plan","actual","ng"]].sum().reset_index()
-    per_grup["gap"] = per_grup["actual"] - per_grup["plan"]
-    per_grup["achievement"] = (per_grup["actual"] / per_grup["plan"].replace(0, pd.NA) * 100).fillna(0).round(2)
-    per_grup["ng_rate"] = (per_grup["ng"] / per_grup["actual"].replace(0, pd.NA) * 100).fillna(0).round(2)
-    per_grup["status"] = per_grup["gap"].apply(lambda x: "🟢 Surplus" if x > 0 else ("🔴 Shortage" if x < 0 else "⚪ Pas"))
-    per_grup = per_grup.rename(columns={"grup": "Grup Line"})
-    if urut_line == "Nama Line A-Z":
-        per_grup = per_grup.sort_values("Grup Line", ascending=True)
-    elif urut_line == "Nama Line Z-A":
-        per_grup = per_grup.sort_values("Grup Line", ascending=False)
-    elif urut_line == "GAP Paling Defisit (Kecil ke Besar)":
-        per_grup = per_grup.sort_values("gap", ascending=True)
-    elif urut_line == "GAP Paling Surplus (Besar ke Kecil)":
-        per_grup = per_grup.sort_values("gap", ascending=False)
-    elif urut_line == "NG Paling Banyak":
-        per_grup = per_grup.sort_values("ng", ascending=False)
-    elif urut_line == "Achievement Terendah":
-        per_grup = per_grup.sort_values("achievement", ascending=True)
+    st.markdown('<div class="section-box">', unsafe_allow_html=True)
+    st.subheader("🏭 GAP + NG Per Line")
+    col_f1, col_f2, col_f3 = st.columns([1, 1, 1])
+    with col_f1:
+        daftar_grup = ["Semua Grup"] + sorted(per_line["grup"].unique().tolist())
+        pilih_grup = st.selectbox("Pilih Grup Line:", daftar_grup, key="pilih_grup_gap")
+    with col_f2:
+        urut_line = st.selectbox("Urutkan Berdasar:", ["Nama Line A-Z", "Nama Line Z-A", "GAP Paling Defisit (Kecil ke Besar)", "GAP Paling Surplus (Besar ke Kecil)", "NG Paling Banyak", "Achievement Terendah", "Achievement Tertinggi"], key="urut_line")
+    with col_f3:
+        cari_line = st.text_input("🔍 Cari Line", placeholder="Contoh: FIP A, GR C...", key="cari_line")
+
+    # Filter grup
+    if pilih_grup != "Semua Grup":
+        per_line_tampil = per_line[per_line["grup"] == pilih_grup].copy()
+        # Total grupnya
+        tot_plan_g = per_line_tampil["plan"].sum(); tot_act_g = per_line_tampil["actual"].sum(); tot_gap_g = tot_act_g - tot_plan_g; tot_ng_g = per_line_tampil["ng"].sum()
+        emoji_g = "🟢" if tot_gap_g > 0 else ("🔴" if tot_gap_g < 0 else "⚪")
+        st.markdown(f'<div class="total-grup-box"><b>{emoji_g} TOTAL {pilih_grup}:</b> &nbsp; Plan <b>{tot_plan_g:,.0f}</b> &nbsp;|&nbsp; Actual <b>{tot_act_g:,.0f}</b> &nbsp;|&nbsp; GAP <b style="color:{"#16A34A" if tot_gap_g>=0 else "#DC2626"}">{tot_gap_g:+,.0f}</b> &nbsp;|&nbsp; NG <b style="color:#DC2626">{tot_ng_g:,.0f}</b></div>', unsafe_allow_html=True)
     else:
-        per_grup = per_grup.sort_values("achievement", ascending=False)
+        per_line_tampil = per_line.copy()
+
+    if cari_line:
+        per_line_tampil = per_line_tampil[per_line_tampil["line"].astype(str).str.contains(cari_line, case=False, na=False)]
+    if urut_line == "Nama Line A-Z":
+        per_line_tampil = per_line_tampil.sort_values("line", ascending=True)
+    elif urut_line == "Nama Line Z-A":
+        per_line_tampil = per_line_tampil.sort_values("line", ascending=False)
+    elif urut_line == "GAP Paling Defisit (Kecil ke Besar)":
+        per_line_tampil = per_line_tampil.sort_values("gap", ascending=True)
+    elif urut_line == "GAP Paling Surplus (Besar ke Kecil)":
+        per_line_tampil = per_line_tampil.sort_values("gap", ascending=False)
+    elif urut_line == "NG Paling Banyak":
+        per_line_tampil = per_line_tampil.sort_values("ng", ascending=False)
+    elif urut_line == "Achievement Terendah":
+        per_line_tampil = per_line_tampil.sort_values("achievement", ascending=True)
+    else:
+        per_line_tampil = per_line_tampil.sort_values("achievement", ascending=False)
+
+    per_line_show = per_line_tampil[["line","plan","actual","gap","achievement","ng","ng_rate","status"]]
+    st.markdown(buat_tabel_cantik(per_line_show, kolom_angka=["plan","actual","gap","achievement","ng","ng_rate"]), unsafe_allow_html=True)
+    st.caption("Pilih Grup FIP -> tabel cuma FIP A, FIP B, FIP C. Pilih Semua Grup -> balik semua lagi.")
+    st.download_button("⬇️ Download GAP + NG Per Line (Excel)", data=download_excel(per_line_show, "gap_ng_per_line"), file_name="GAP_NG_Per_Line.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_perline")
+    st.markdown('</div>', unsafe_allow_html=True)
 
     pilihan_grafik = st.selectbox("Pilih Line yang mau diliat grafiknya (di bawah):", ["Semua Line (Total)"] + sorted(filtered["line"].unique().tolist()))
     if pilihan_grafik == "Semua Line (Total)":
@@ -291,34 +298,6 @@ with tab_gap:
         judul_grafik = f"Plan vs Actual vs NG Harian - Line: {pilihan_grafik}"
     daily["gap"] = daily["actual"] - daily["plan"]
     daily["tanggal"] = daily["tanggal"].astype(str)
-
-    st.markdown('<div class="section-box">', unsafe_allow_html=True)
-    st.subheader("🏭 GAP + NG Per Grup Line - Klik ▶️ Buat Liat Rincian")
-    st.caption("Contoh: FIP totalnya dulu, klik ▶️ FIP baru muncul FIP A, FIP B, FIP C...")
-    st.markdown(buat_tabel_cantik(per_grup, kolom_angka=["plan","actual","ng","gap","achievement","ng_rate"]), unsafe_allow_html=True)
-    st.download_button("⬇️ Download GAP + NG Per Grup Line (Excel)", data=download_excel(per_grup, "gap_ng_per_grup"), file_name="GAP_NG_Per_Grup_Line.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_perline")
-
-    # Rincian per grup - expander
-    st.markdown("---")
-    st.markdown("**👇 Klik grup di bawah buat liat rincian per line:**")
-    for _, grow in per_grup.iterrows():
-        nama_grup = grow["Grup Line"]
-        gap_grup = grow["gap"]
-        emoji_grup = "🟢" if gap_grup > 0 else ("🔴" if gap_grup < 0 else "⚪")
-        detail_grup = per_line[per_line["grup"] == nama_grup].copy()
-        # Urutin detail sesuai pilihan
-        if urut_line == "GAP Paling Defisit (Kecil ke Besar)":
-            detail_grup = detail_grup.sort_values("gap")
-        elif urut_line == "GAP Paling Surplus (Besar ke Kecil)":
-            detail_grup = detail_grup.sort_values("gap", ascending=False)
-        elif urut_line == "NG Paling Banyak":
-            detail_grup = detail_grup.sort_values("ng", ascending=False)
-        else:
-            detail_grup = detail_grup.sort_values("line")
-        detail_grup_show = detail_grup[["line","plan","actual","gap","achievement","ng","ng_rate","status"]]
-        with st.expander(f"{emoji_grup} {nama_grup} - Plan {grow['plan']:,.0f} | Actual {grow['actual']:,.0f} | GAP {gap_grup:+,.0f} | NG {grow['ng']:,.0f}  (klik buat liat FIP A, FIP B, dst)"):
-            st.markdown(buat_tabel_cantik(detail_grup_show, kolom_angka=["plan","actual","gap","achievement","ng","ng_rate"]), unsafe_allow_html=True)
-    st.markdown('</div>', unsafe_allow_html=True)
 
     st.markdown('<div class="section-box">', unsafe_allow_html=True)
     st.subheader("🔴 Detail Paling Defisit (Top 20)")
