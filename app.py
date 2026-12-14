@@ -40,14 +40,7 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-if os.path.exists("logo.png"):
-    c_logo, c_judul = st.columns([1, 4.2])
-    with c_logo:
-        st.image("logo.png", width=230)
-    with c_judul:
-        st.markdown("""<div class="header-blue"><div><span class="badge-blue">PT UNICRAFT • MONITORING PRODUKSI</span><h1>📊 Dashboard GAP Plan vs Actual</h1><p>GAP = Actual - Plan &nbsp;|&nbsp; 🟢 Surplus • 🔴 Shortage • ❌ NG</p></div></div>""", unsafe_allow_html=True)
-else:
-    st.markdown("""<div class="header-blue"><div><span class="badge-blue">PT UNICRAFT • MONITORING PRODUKSI</span><h1>📊 Dashboard GAP Plan vs Actual</h1><p>GAP = Actual - Plan | 🟢 Surplus • 🔴 Shortage • ❌ NG</p></div></div>""", unsafe_allow_html=True)
+st.markdown("""<div class="header-blue"><div><span class="badge-blue">PT UNICRAFT • MONITORING PRODUKSI</span><h1>📊 Dashboard GAP Plan vs Actual</h1><p>GAP = Actual - Plan | 🟢 Surplus • 🔴 Shortage • ❌ NG</p></div></div>""", unsafe_allow_html=True)
 
 st.sidebar.header("1. Input Data")
 uploaded = st.sidebar.file_uploader("Upload Excel Monitoring", type=["xlsx"])
@@ -125,7 +118,6 @@ filtered = df[(df["line"].isin(sel_lines)) & (df["tanggal"] >= date_range[0]) & 
 tab_gap, tab_stock = st.tabs(["📊 GAP Plan vs Actual", "📦 Cek Stock Part Harian"])
 
 with tab_gap:
-    # --- KARTU ATAS ---
     total_plan = filtered["plan"].sum(); total_actual = filtered["actual"].sum(); total_gap = total_actual - total_plan
     total_ng = filtered["ng"].sum(); ach = total_actual / total_plan * 100 if total_plan else 0
     ng_rate_total = total_ng / total_actual * 100 if total_actual else 0
@@ -140,8 +132,6 @@ with tab_gap:
     with col_ng2:
         st.markdown(f"""<div class="ng-card">📉 <b>NG Rate</b><br><span style="font-size:28px; font-weight:800; color:#991B1B;">{ng_rate_total:.2f}%</span><br><span style="color:#7F1D1D;">NG / Actual x 100%</span></div>""", unsafe_allow_html=True)
     st.markdown("---")
-
-    # ============ 1. TABEL GAP + NG PER LINE - PINDAH KE ATAS ============
     st.subheader("🏭 GAP + NG Per Line - Semua Line")
     col_sort1, col_sort2 = st.columns([1, 2])
     with col_sort1:
@@ -173,8 +163,6 @@ with tab_gap:
     st.dataframe(per_line, use_container_width=True, hide_index=True)
     st.download_button("⬇️ Download GAP + NG Per Line (Excel)", data=download_excel(per_line, "gap_ng_per_line"), file_name="GAP_NG_Per_Line.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_perline")
     st.markdown("---")
-
-    # ============ 2. GRAFIK-GRAFIK PINDAH KE BAWAH ============
     st.subheader("📈 Plan vs Actual + NG Harian Per Line")
     pilihan_grafik = st.selectbox("Pilih Line yang mau diliat grafiknya:", ["Semua Line (Total)"] + sorted(filtered["line"].unique().tolist()))
     if pilihan_grafik == "Semua Line (Total)":
@@ -197,7 +185,6 @@ with tab_gap:
         fig2.update_traces(texttemplate='%{y:+,.0f}', textposition='outside')
         st.plotly_chart(fig2, use_container_width=True)
     st.download_button("⬇️ Download GAP + NG Harian (Excel)", data=download_excel(daily, "gap_ng_harian"), file_name="GAP_NG_Harian.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_daily")
-
     st.subheader("❌ Grafik NG Saja")
     col_ng_a, col_ng_b = st.columns(2)
     with col_ng_a:
@@ -211,14 +198,12 @@ with tab_gap:
         fig_ng_line = px.bar(daily_line_ng, x="tanggal", y="ng", color="line", barmode="group", title="NG Per Line Per Hari - Tiap Warna 1 Line", template="plotly_white", labels={"ng":"NG (pcs)", "tanggal":"Tanggal", "line":"Nama Line"})
         fig_ng_line.update_layout(height=380)
         st.plotly_chart(fig_ng_line, use_container_width=True)
-
     st.subheader("📊 Actual Per Line")
     daily_line = filtered.groupby(["tanggal","line"])[["plan","actual"]].sum().reset_index()
     daily_line["tanggal"] = daily_line["tanggal"].astype(str)
     fig_line = px.bar(daily_line, x="tanggal", y="actual", color="line", barmode="group", title="Actual Per Line Per Hari", template="plotly_white", labels={"actual":"Actual (pcs)", "tanggal":"Tanggal", "line":"Nama Line"}, color_discrete_sequence=px.colors.sequential.Blues_r)
     fig_line.update_layout(height=420)
     st.plotly_chart(fig_line, use_container_width=True)
-
     st.subheader("📊 Grafik GAP Per Line")
     fig3 = px.bar(per_line, x="gap", y="line", orientation="h", title=f"GAP Per Line - Urut: {urut_line}", color="gap", color_continuous_scale=["#DC2626","#DBEAFE","#1D4ED8"], template="plotly_white", hover_data=["plan","actual","ng","achievement","status"])
     fig3.update_layout(height=max(350, len(per_line)*35))
@@ -227,7 +212,6 @@ with tab_gap:
     fig_ng_line2.update_layout(height=max(350, len(per_line)*35))
     fig_ng_line2.update_traces(texttemplate='%{x:,.0f}', textposition='outside')
     st.plotly_chart(fig_ng_line2, use_container_width=True)
-
     st.subheader("🔴 Detail Paling Defisit (Top 20)")
     detail = filtered.groupby(["line","project","part_number","part_name"])[["plan","actual","ng"]].sum().reset_index()
     detail["gap"] = detail["actual"] - detail["plan"]; detail = detail.sort_values("gap").head(20)
@@ -297,7 +281,6 @@ with tab_stock:
     else:
         st.info("Upload Excel dulu biar menu Stock muncul.")
 
-# --- KIRIM KE TELEGRAM ---
 st.divider()
 st.subheader("📩 Kirim ke Telegram")
 st.write("Pencet tombol ini, laporan langsung masuk ke Telegram.")
