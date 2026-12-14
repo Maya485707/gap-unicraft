@@ -83,8 +83,8 @@ def ambil_grup_line(nama_line):
     # STR + Washing + IHR + Jikitan jadi satu
     if teks_low.startswith("str") or teks_low.startswith("washing") or teks_low.startswith("ihr") or teks_low.startswith("jikitan"):
         return "STR-Washing-IHR-Jikitan"
-    # Tanzou + Star Cutting jadi satu Tanzou
-    if teks_low.startswith("tanzou") or teks_low.startswith("star"):
+    # Tanzou + Star Cutting + Handpress jadi satu Tanzou
+    if teks_low.startswith("tanzou") or teks_low.startswith("star") or teks_low.startswith("handpress"):
         return "Tanzou"
     kata = teks.split()
     if len(kata) == 0:
@@ -319,7 +319,7 @@ with tab_gap:
 
     st.markdown('<div class="section-box">', unsafe_allow_html=True)
     st.subheader("🏭 GAP + NG Per Line - Klik Baris TOTAL-nya")
-    st.caption("Klik baris TOTAL-nya langsung, baru muncul rinciannya. PPIC = Delivery + Incoming + Outgoing | GR & TB = GR + TB + Polishing | STR-Washing-IHR-Jikitan = STR + Washing + IHR + Jikitan | Tanzou = Tanzou + Star Cutting")
+    st.caption("Klik baris TOTAL-nya langsung, baru muncul rinciannya. PPIC = Delivery + Incoming + Outgoing | GR & TB = GR + TB + Polishing | STR-Washing-IHR-Jikitan = STR + Washing + IHR + Jikitan | Tanzou = Tanzou + Star Cutting + Handpress")
     col_u1, col_u2 = st.columns([1, 1])
     with col_u1:
         urut_line = st.selectbox("Urutkan Berdasar:", ["Nama Line A-Z", "GAP Paling Defisit (Kecil ke Besar)", "GAP Paling Surplus (Besar ke Kecil)", "NG Paling Banyak"], key="urut_line")
