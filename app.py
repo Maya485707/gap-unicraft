@@ -25,14 +25,13 @@ st.markdown("""
     .stApp { background: linear-gradient(180deg, #E0F2FE 0%, #F0F9FF 35%, #F8FAFC 100%); }
     .block-container { padding-top: 16px; padding-bottom: 24px; max-width: 1420px; }
     .header-blue-light { background: linear-gradient(135deg, #0284C7 0%, #38BDF8 55%, #7DD3FC 100%); padding: 26px 28px; border-radius: 22px; color: white; box-shadow: 0 12px 28px rgba(2,132,199,0.25); margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 20px; border: 1px solid rgba(255,255,255,0.4); }
-    .header-blue-light h1 { margin: 0; font-size: 32px; font-weight: 800; line-height: 1.05; letter-spacing: -0.5px; text-shadow: 0 2px 8px rgba(0,0,0,0.10); }
+    .header-blue-light h1 { margin: 0; font-size: 26px; font-weight: 800; line-height: 1.1; letter-spacing: -0.5px; text-shadow: 0 2px 8px rgba(0,0,0,0.10); white-space: nowrap; }
     .header-blue-light p { margin: 10px 0 0 0; opacity: 0.95; font-size: 14px; }
     .badge-light { background: white; color: #0369A1; padding: 7px 14px; border-radius: 100px; font-size: 11px; font-weight: 800; letter-spacing: 1px; display: inline-block; box-shadow: 0 2px 8px rgba(0,0,0,0.10); }
-    .header-right { background: rgba(255,255,255,0.92); color: #0C4A6E; border-radius: 16px; padding: 13px 18px; text-align: right; min-width: 180px; box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
+    .header-right { background: rgba(255,255,255,0.92); color: #0C4A6E; border-radius: 16px; padding: 13px 18px; text-align: right; min-width: 180px; box-shadow: 0 4px 14px rgba(0,0,0,0.08); flex-shrink: 0; }
     .header-right b { font-size: 17px; display: block; }
     .header-right span { font-size: 12px; color: #64748B; }
     .live { color: #16A34A; font-weight: 800; }
-    /* KOTAK SUPER KECIL */
     .kpi-row { display: flex; gap: 8px; margin-bottom: 8px; }
     .kpi { flex: 1; background: white; border-radius: 10px; padding: 8px 10px; border: 1px solid #BAE6FD; box-shadow: 0 1px 6px rgba(2,132,199,0.06); position: relative; overflow: hidden; }
     .kpi::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, #0284C7, #38BDF8, #7DD3FC); }
@@ -58,7 +57,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 today_str = datetime.now().strftime("%d %b %Y")
-st.markdown(f"""<div class="header-blue-light"><div><span class="badge-light">PT UNICRAFT NAGURA INDONESIA • MONITORING PRODUKSI</span><h1 style="margin-top:12px;">📊 Dashboard GAP<br>Plan vs Actual</h1><p>GAP = Actual - Plan &nbsp;•&nbsp; 🟢 Surplus &nbsp; 🔴 Shortage &nbsp; ❌ NG</p></div><div class="header-right"><b>{today_str}</b><span>Update Terakhir • Hari Ini</span><br><span class="live">● LIVE DASHBOARD</span></div></div>""", unsafe_allow_html=True)
+st.markdown(f"""<div class="header-blue-light"><div><span class="badge-light">PT UNICRAFT NAGURA INDONESIA • MONITORING PRODUKSI</span><h1 style="margin-top:12px;">📊 Dashboard GAP Plan vs Actual</h1><p>GAP = Actual - Plan &nbsp;•&nbsp; 🟢 Surplus &nbsp; 🔴 Shortage &nbsp; ❌ NG</p></div><div class="header-right"><b>{today_str}</b><span>Update Terakhir • Hari Ini</span><br><span class="live">● LIVE DASHBOARD</span></div></div>""", unsafe_allow_html=True)
 
 with st.sidebar.expander("1. Input Data", expanded=False):
     uploaded = st.file_uploader("Upload Excel Monitoring", type=["xlsx"])
