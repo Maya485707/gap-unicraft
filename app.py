@@ -6,7 +6,7 @@ import os
 from io import BytesIO
 import requests
 
-st.set_page_config(page_title="GAP Produksi - UNICRAFT", layout="wide", page_icon="📊")
+st.set_page_config(page_title="GAP Produksi - UNICRAFT NAGURA INDONESIA", layout="wide", page_icon="📊")
 
 def download_excel(df, nama_file):
     output = BytesIO()
@@ -40,7 +40,7 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-st.markdown("""<div class="header-blue"><div><span class="badge-blue">PT UNICRAFT • MONITORING PRODUKSI</span><h1>📊 Dashboard GAP Plan vs Actual</h1><p>GAP = Actual - Plan | 🟢 Surplus • 🔴 Shortage • ❌ NG</p></div></div>""", unsafe_allow_html=True)
+st.markdown("""<div class="header-blue"><div><span class="badge-blue">PT UNICRAFT NAGURA INDONESIA • MONITORING PRODUKSI</span><h1>📊 Dashboard GAP Plan vs Actual</h1><p>GAP = Actual - Plan | 🟢 Surplus • 🔴 Shortage • ❌ NG</p></div></div>""", unsafe_allow_html=True)
 
 st.sidebar.header("1. Input Data")
 uploaded = st.sidebar.file_uploader("Upload Excel Monitoring", type=["xlsx"])
@@ -289,7 +289,7 @@ if st.button("🚀 Kirim Laporan ke Telegram"):
     try:
         token = st.secrets["TELEGRAM_TOKEN"]
         chat_id = st.secrets["TELEGRAM_CHAT_ID"]
-        pesan = "📊 LAPORAN GAP PRODUKSI UNICRAFT\n\nData terbaru sudah di-upload.\nCek dashboard lengkap di sini:\nhttps://gap-unicraft.streamlit.app"
+        pesan = "📊 LAPORAN GAP PRODUKSI UNICRAFT NAGURA INDONESIA\n\nData terbaru sudah di-upload.\nCek dashboard lengkap di sini:\nhttps://gap-unicraft.streamlit.app"
         url = f"https://api.telegram.org/bot{token}/sendMessage"
         r = requests.post(url, data={"chat_id": chat_id, "text": pesan})
         if r.status_code == 200:
@@ -300,4 +300,4 @@ if st.button("🚀 Kirim Laporan ke Telegram"):
         st.error(f"Error: {e}")
         st.info("Pastikan TELEGRAM_TOKEN & TELEGRAM_CHAT_ID udah diisi di Settings > Secrets Streamlit ya min")
 
-st.caption("PT UNICRAFT • Made for Monitoring Produksi • Nuansa Biru • NG Merah")
+st.caption("PT UNICRAFT NAGURA INDONESIA • Made for Monitoring Produksi • Nuansa Biru • NG Merah")
