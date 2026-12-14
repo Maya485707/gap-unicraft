@@ -101,7 +101,6 @@ st.markdown("""
     section[data-testid="stSidebar"] { background: linear-gradient(180deg, #FFFFFF 0%, #E0F2FE 100%); border-right: 2px solid #BAE6FD; }
     .footer { text-align: center; color: #94A3B8; font-size: 12px; margin-top: 18px; }
     .footer b { color: #0284C7; }
-    /* TABEL CANTIK */
     .tabel-wrap { overflow-x: auto; border: 1px solid #BAE6FD; border-radius: 14px; box-shadow: 0 2px 10px rgba(2,132,199,0.06); }
     .tabel-cantik { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; background: white; }
     .tabel-cantik thead th { background: linear-gradient(180deg, #0284C7, #0369A1); color: white; font-weight: 700; padding: 11px 12px; text-align: left; white-space: nowrap; text-transform: capitalize; }
@@ -116,7 +115,6 @@ st.markdown("""
     .badge-sukses { background: #DCFCE7; color: #166534; padding: 4px 10px; border-radius: 100px; font-weight: 700; font-size: 12px; white-space: nowrap; }
     .badge-bahaya { background: #FEE2E2; color: #991B1B; padding: 4px 10px; border-radius: 100px; font-weight: 700; font-size: 12px; white-space: nowrap; }
     .badge-netral { background: #F1F5F9; color: #475569; padding: 4px 10px; border-radius: 100px; font-weight: 700; font-size: 12px; white-space: nowrap; }
-    /* TABEL STICKY - 4 KOLOM KIRI FREEZE */
     .sticky-wrap { overflow-x: auto; max-width: 100%; border: 1px solid #BAE6FD; border-radius: 14px; box-shadow: 0 2px 10px rgba(2,132,199,0.06); }
     .sticky-table { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; font-size: 13px; }
     .sticky-table th, .sticky-table td { padding: 9px 12px; border-bottom: 1px solid #E0F2FE; border-right: 1px solid #E0F2FE; white-space: nowrap; text-align: right; }
@@ -129,6 +127,7 @@ st.markdown("""
     .sticky-table thead th:nth-child(1), .sticky-table thead th:nth-child(2), .sticky-table thead th:nth-child(3), .sticky-table thead th:nth-child(4) { z-index: 4; background: #0284C7; }
     .sticky-table tbody tr:nth-child(even) td { background: #F0F9FF; }
     .sticky-table tbody tr:nth-child(even) td:nth-child(1), .sticky-table tbody tr:nth-child(even) td:nth-child(2), .sticky-table tbody tr:nth-child(even) td:nth-child(3), .sticky-table tbody tr:nth-child(even) td:nth-child(4) { background: #F0F9FF; }
+    .stock-date-box { background: #F0F9FF; border: 1px solid #BAE6FD; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -345,7 +344,7 @@ with tab_gap:
 with tab_stock:
     st.markdown('<div class="section-box">', unsafe_allow_html=True)
     st.subheader("📦 Cek Stock Part Harian")
-    st.caption("Search bisa pake: Part Number / Nama Part / Project / Line")
+    st.caption("Search bisa pake: Part Number / Nama Part / Project / Line + pilih tanggal tertentu")
     if uploaded and stock_raw is not None:
         monitor_vals = stock_raw["Monitoring"].dropna().unique().tolist()
         stock_candidates = [m for m in monitor_vals if "stock" in str(m).lower() or "ending" in str(m).lower() or "balance" in str(m).lower() or "sisa" in str(m).lower()]
@@ -356,36 +355,68 @@ with tab_stock:
             st.success(f"Data stock dari Monitoring = `{stock_monitor}`")
             stock_df = transform(stock_raw, "stock", stock_monitor)
             stock_df = stock_df[(stock_df["line"].isin(sel_lines)) & (stock_df["tanggal"] >= date_range[0]) & (stock_df["tanggal"] <= date_range[1])]
-            col_s1, col_s2 = st.columns([2,1])
-            with col_s1:
-                cari = st.text_input("🔍 Cari Part Number / Nama Part / Project / Line", placeholder="Contoh: 333244 / Shaft / D17N / FIP A")
-            with col_s2:
-                sort_stock = st.selectbox("Urutkan", ["Stock Paling Kecil", "Stock Paling Besar", "Nama Part A-Z"])
-            if cari:
-                mask = (
-                    stock_df["part_number"].astype(str).str.contains(cari, case=False, na=False) |
-                    stock_df["part_name"].astype(str).str.contains(cari, case=False, na=False) |
-                    stock_df["project"].astype(str).str.contains(cari, case=False, na=False) |
-                    stock_df["line"].astype(str).str.contains(cari, case=False, na=False)
-                )
-                stock_view = stock_df[mask].copy()
+
+            # === BARU: CARI STOCK PER TANGGAL TERTENTU ===
+            st.markdown('<div class="stock-date-box">', unsafe_allow_html=True)
+            st.markdown("**📅 Cari Stock di Tanggal Tertentu**")
+            col_tgl1, col_tgl2, col_tgl3 = st.columns([1, 2, 1])
+            with col_tgl1:
+                mode_tgl = st.radio("Mode:", ["Semua Tanggal", "Tanggal Tertentu"], horizontal=True, key="mode_tgl_stock")
+            with col_tgl2:
+                cari = st.text_input("🔍 Cari Part Number / Nama Part / Project / Line", placeholder="Contoh: 333244 / Shaft / D17N / FIP A", key="cari_stock")
+            with col_tgl3:
+                sort_stock = st.selectbox("Urutkan", ["Stock Paling Kecil", "Stock Paling Besar", "Nama Part A-Z"], key="sort_stock")
+            tgl_pilih = None
+            if mode_tgl == "Tanggal Tertentu":
+                daftar_tgl = sorted(stock_df["tanggal"].unique().tolist())
+                tgl_pilih = st.selectbox("📅 Pilih Tanggal Stock:", daftar_tgl, index=len(daftar_tgl)-1, format_func=lambda x: x.strftime("%d %b %Y"))
+                st.info(f"Menampilkan stock tanggal **{tgl_pilih.strftime('%d %b %Y')}** aja min.")
+            st.markdown('</div>', unsafe_allow_html=True)
+
+            # Filter tanggal tertentu kalau dipilih
+            if tgl_pilih is not None:
+                stock_view = stock_df[stock_df["tanggal"] == tgl_pilih].copy()
             else:
                 stock_view = stock_df.copy()
+
+            if cari:
+                mask = (
+                    stock_view["part_number"].astype(str).str.contains(cari, case=False, na=False) |
+                    stock_view["part_name"].astype(str).str.contains(cari, case=False, na=False) |
+                    stock_view["project"].astype(str).str.contains(cari, case=False, na=False) |
+                    stock_view["line"].astype(str).str.contains(cari, case=False, na=False)
+                )
+                stock_view = stock_view[mask].copy()
+
             if len(stock_view) > 0:
-                pivot = stock_view.pivot_table(index=["line","project","part_number","part_name"], columns="tanggal", values="stock", aggfunc="sum").fillna(0)
-                last_col = pivot.columns.max(); pivot["Stock Terakhir"] = pivot[last_col]; pivot = pivot.reset_index()
-                if sort_stock == "Stock Paling Kecil":
-                    pivot = pivot.sort_values("Stock Terakhir")
-                elif sort_stock == "Stock Paling Besar":
-                    pivot = pivot.sort_values("Stock Terakhir", ascending=False)
+                if tgl_pilih is not None:
+                    # TAMPILAN TANGGAL TERTENTU - TABEL SIMPLE, GAK PERLU GESER
+                    tampil = stock_view[["part_number","part_name","line","project","stock"]].copy()
+                    tampil = tampil.rename(columns={"stock": f"Stock {tgl_pilih.strftime('%d %b %Y')}"})
+                    if sort_stock == "Stock Paling Kecil":
+                        tampil = tampil.sort_values(f"Stock {tgl_pilih.strftime('%d %b %Y')}")
+                    elif sort_stock == "Stock Paling Besar":
+                        tampil = tampil.sort_values(f"Stock {tgl_pilih.strftime('%d %b %Y')}", ascending=False)
+                    else:
+                        tampil = tampil.sort_values("part_name")
+                    st.markdown(buat_tabel_cantik(tampil, kolom_angka=[f"Stock {tgl_pilih.strftime('%d %b %Y')}"]), unsafe_allow_html=True)
+                    st.download_button("⬇️ Download Stock Tanggal Ini (Excel)", data=download_excel(tampil, "stock_tgl"), file_name=f"Stock_{tgl_pilih}.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_stock_tgl")
                 else:
-                    pivot = pivot.sort_values("part_name")
-                kolom_depan = ["part_number", "part_name", "line", "project"]
-                kolom_lain = [c for c in pivot.columns if c not in kolom_depan]
-                pivot_sticky = pivot[kolom_depan + kolom_lain]
-                st.markdown(buat_tabel_sticky(pivot_sticky), unsafe_allow_html=True)
-                st.caption("👈 Geser ke kanan, Part Number, Part Name, Line & Project tetep diem di kiri.")
-                st.download_button("⬇️ Download Stock (Excel Rapi)", data=download_excel(pivot, "stock"), file_name="Stock_Part.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_stock")
+                    # TAMPILAN SEMUA TANGGAL - TABEL STICKY
+                    pivot = stock_view.pivot_table(index=["line","project","part_number","part_name"], columns="tanggal", values="stock", aggfunc="sum").fillna(0)
+                    last_col = pivot.columns.max(); pivot["Stock Terakhir"] = pivot[last_col]; pivot = pivot.reset_index()
+                    if sort_stock == "Stock Paling Kecil":
+                        pivot = pivot.sort_values("Stock Terakhir")
+                    elif sort_stock == "Stock Paling Besar":
+                        pivot = pivot.sort_values("Stock Terakhir", ascending=False)
+                    else:
+                        pivot = pivot.sort_values("part_name")
+                    kolom_depan = ["part_number", "part_name", "line", "project"]
+                    kolom_lain = [c for c in pivot.columns if c not in kolom_depan]
+                    pivot_sticky = pivot[kolom_depan + kolom_lain]
+                    st.markdown(buat_tabel_sticky(pivot_sticky), unsafe_allow_html=True)
+                    st.caption("👈 Geser ke kanan, Part Number, Part Name, Line & Project tetep diem di kiri.")
+                    st.download_button("⬇️ Download Stock (Excel Rapi)", data=download_excel(pivot, "stock"), file_name="Stock_Part.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_stock")
                 st.markdown("---")
                 st.markdown("**📊 Grafik Stock 1 Part - Di Bawah**")
                 pilihan_part = st.selectbox("Pilih part buat liat grafik harian", stock_view["part_number"].astype(str) + " - " + stock_view["part_name"].astype(str))
