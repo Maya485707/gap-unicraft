@@ -75,9 +75,6 @@ def ambil_grup_line(nama_line):
         return str(nama_line)
     return kata[0]
 
-if "open_grup" not in st.session_state:
-    st.session_state.open_grup = set()
-
 st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
@@ -141,6 +138,12 @@ st.markdown("""
     .stock-date-box { background: #F0F9FF; border: 1px solid #BAE6FD; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
     .baris-total-grup td { background: #E0F2FE !important; font-weight: 800 !important; color: #0C4A6E !important; border-top: 2px solid #0284C7 !important; border-bottom: 2px solid #0284C7 !important; }
     .baris-total-grup td:first-child { border-left: 4px solid #0284C7 !important; }
+    /* BARIS TOTAL YANG BISA DIKLIK - dibikin persis kayak baris TOTAL biru */
+    [data-testid="stExpander"] { border: 1px solid #BAE6FD !important; border-radius: 14px !important; margin-bottom: 8px !important; overflow: hidden; box-shadow: 0 2px 10px rgba(2,132,199,0.06); }
+    [data-testid="stExpander"] summary { background: #E0F2FE !important; padding: 0px !important; border-left: 4px solid #0284C7 !important; border-top: 2px solid #0284C7 !important; border-bottom: 2px solid #0284C7 !important; }
+    [data-testid="stExpander"] summary:hover { background: #BAE6FD !important; cursor: pointer; }
+    [data-testid="stExpander"] summary p { font-weight: 800 !important; color: #0C4A6E !important; font-size: 13px !important; margin: 0 !important; padding: 11px 12px !important; white-space: nowrap; }
+    [data-testid="stExpander"] summary svg { fill: #0284C7 !important; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -242,7 +245,7 @@ with tab_gap:
     </div>
     """, unsafe_allow_html=True)
 
-    # === TABEL GAP+NG - TAMPILAN SAMA, KLIK DULU BARU MUNCUL RINCIAN ===
+    # === GAP+NG - KLIK BARIS TOTALNYA LANGSUNG ===
     per_line = filtered.groupby("line")[["plan","actual","ng"]].sum().reset_index()
     per_line["gap"] = per_line["actual"] - per_line["plan"]
     per_line["achievement"] = (per_line["actual"] / per_line["plan"].replace(0, pd.NA) * 100).fillna(0).round(2)
@@ -251,7 +254,8 @@ with tab_gap:
     per_line["grup"] = per_line["line"].apply(ambil_grup_line)
 
     st.markdown('<div class="section-box">', unsafe_allow_html=True)
-    st.subheader("🏭 GAP + NG Per Line - Digrupkan")
+    st.subheader("🏭 GAP + NG Per Line - Klik Baris TOTAL-nya")
+    st.caption("Klik baris TOTAL-nya langsung min, jangan tombol lain. Klik FIP - TOTAL, baru muncul FIP A, FIP B...")
     col_u1, col_u2 = st.columns([1, 1])
     with col_u1:
         urut_line = st.selectbox("Urutkan Berdasar:", ["Nama Line A-Z", "GAP Paling Defisit (Kecil ke Besar)", "GAP Paling Surplus (Besar ke Kecil)", "NG Paling Banyak"], key="urut_line")
@@ -260,7 +264,9 @@ with tab_gap:
     if cari_line:
         per_line = per_line[per_line["line"].astype(str).str.contains(cari_line, case=False, na=False) | per_line["grup"].astype(str).str.contains(cari_line, case=False, na=False)]
 
-    st.caption("Awalnya cuma TOTAL grupnya aja yang keliatan. Klik tombol ▶️ di bawah TOTAL-nya, baru muncul FIP A, FIP B...")
+    # Header tabel biar keliatan kolomnya
+    st.markdown('<div style="background:#0284C7;color:white;padding:11px 12px;border-radius:14px 14px 0 0;font-weight:700;font-size:13px;">Line &nbsp;&nbsp;|&nbsp;&nbsp; Plan &nbsp;&nbsp;|&nbsp;&nbsp; Actual &nbsp;&nbsp;|&nbsp;&nbsp; GAP &nbsp;&nbsp;|&nbsp;&nbsp; Achievement &nbsp;&nbsp;|&nbsp;&nbsp; NG &nbsp;&nbsp;|&nbsp;&nbsp; NG Rate &nbsp;&nbsp;|&nbsp;&nbsp; Status &nbsp;&nbsp; <- Klik baris TOTAL di bawah ini</div>', unsafe_allow_html=True)
+
     daftar_grup_sorted = sorted(per_line["grup"].unique().tolist())
     if urut_line == "GAP Paling Defisit (Kecil ke Besar)":
         daftar_grup_sorted = sorted(daftar_grup_sorted, key=lambda g: per_line[per_line["grup"]==g]["gap"].sum())
@@ -276,40 +282,25 @@ with tab_gap:
         tot_ach = (tot_act / tot_plan * 100) if tot_plan else 0
         tot_ngrate = (tot_ng / tot_act * 100) if tot_act else 0
         tot_status = "🟢 Surplus" if tot_gap > 0 else ("🔴 Shortage" if tot_gap < 0 else "⚪ Pas")
-        if urut_line == "GAP Paling Defisit (Kecil ke Besar)":
-            isi_grup = isi_grup.sort_values("gap")
-        elif urut_line == "GAP Paling Surplus (Besar ke Kecil)":
-            isi_grup = isi_grup.sort_values("gap", ascending=False)
-        elif urut_line == "NG Paling Banyak":
-            isi_grup = isi_grup.sort_values("ng", ascending=False)
-        else:
-            isi_grup = isi_grup.sort_values("line")
+        emoji_g = "🟢" if tot_gap > 0 else ("🔴" if tot_gap < 0 else "⚪")
 
-        # TOTAL - tampilannya persis kayak tabel min yang tadi, baris biru tebel
-        df_total = pd.DataFrame([{"line": f"{nama_grup} - TOTAL", "plan": tot_plan, "actual": tot_act, "gap": tot_gap, "achievement": round(tot_ach,2), "ng": tot_ng, "ng_rate": round(tot_ngrate,2), "status": tot_status}])
-        st.markdown(buat_tabel_cantik(df_total, kolom_angka=["plan","actual","gap","achievement","ng","ng_rate"]), unsafe_allow_html=True)
-
-        # Tombol klik
-        is_open = nama_grup in st.session_state.open_grup
-        label_tombol = f"▲ Tutup Rincian {nama_grup}" if is_open else f"▶️ Klik Buat Liat Rincian {nama_grup} - FIP A, FIP B, dst"
-        if st.button(label_tombol, key=f"btn_grup_{nama_grup}"):
-            if is_open:
-                st.session_state.open_grup.remove(nama_grup)
+        # INI BARIS TOTALNYA - YANG DIKLIK LANGSUNG
+        judul_total = f"{emoji_g} {nama_grup} - TOTAL | Plan {tot_plan:,.0f} | Actual {tot_act:,.0f} | GAP {tot_gap:+,.0f} | Ach {tot_ach:.1f}% | NG {tot_ng:,.0f} | NG Rate {tot_ngrate:.2f}% | {tot_status}"
+        with st.expander(judul_total):
+            if urut_line == "GAP Paling Defisit (Kecil ke Besar)":
+                isi_grup = isi_grup.sort_values("gap")
+            elif urut_line == "GAP Paling Surplus (Besar ke Kecil)":
+                isi_grup = isi_grup.sort_values("gap", ascending=False)
+            elif urut_line == "NG Paling Banyak":
+                isi_grup = isi_grup.sort_values("ng", ascending=False)
             else:
-                st.session_state.open_grup.add(nama_grup)
-            st.rerun()
-
-        # Rincian - cuma muncul kalau diklik
-        if is_open:
+                isi_grup = isi_grup.sort_values("line")
             df_rinci = isi_grup.copy()
             df_rinci["line"] = "    ↳ " + df_rinci["line"].astype(str)
             df_rinci_show = df_rinci[["line","plan","actual","gap","achievement","ng","ng_rate","status"]]
             st.markdown(buat_tabel_cantik(df_rinci_show, kolom_angka=["plan","actual","gap","achievement","ng","ng_rate"]), unsafe_allow_html=True)
-        st.markdown("---")
 
-    # Download tetep lengkap per line
-    per_line_download = per_line[["line","plan","actual","gap","achievement","ng","ng_rate","status"]]
-    st.download_button("⬇️ Download GAP + NG Per Line (Excel)", data=download_excel(per_line_download, "gap_ng_per_line"), file_name="GAP_NG_Per_Line.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_perline")
+    st.download_button("⬇️ Download GAP + NG Per Line (Excel)", data=download_excel(per_line[["line","plan","actual","gap","achievement","ng","ng_rate","status"]], "gap_ng_per_line"), file_name="GAP_NG_Per_Line.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_perline")
     st.markdown('</div>', unsafe_allow_html=True)
 
     pilihan_grafik = st.selectbox("Pilih Line yang mau diliat grafiknya (di bawah):", ["Semua Line (Total)"] + sorted(filtered["line"].unique().tolist()))
