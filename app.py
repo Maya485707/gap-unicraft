@@ -32,18 +32,19 @@ st.markdown("""
     .header-right b { font-size: 17px; display: block; }
     .header-right span { font-size: 12px; color: #64748B; }
     .live { color: #16A34A; font-weight: 800; }
-    .kpi-row { display: flex; gap: 14px; margin-bottom: 14px; }
-    .kpi { flex: 1; background: white; border-radius: 18px; padding: 20px; border: 1px solid #BAE6FD; box-shadow: 0 4px 16px rgba(2,132,199,0.08); position: relative; overflow: hidden; }
-    .kpi::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 5px; background: linear-gradient(90deg, #0284C7, #38BDF8, #7DD3FC); }
-    .kpi label { font-size: 11px; font-weight: 800; letter-spacing: 1px; color: #64748B; text-transform: uppercase; }
-    .kpi .val { font-size: 32px; font-weight: 800; color: #0C4A6E; margin: 8px 0 4px 0; line-height: 1; }
-    .kpi .sub { font-size: 12px; color: #94A3B8; }
-    .kpi .icon { position: absolute; right: 16px; top: 18px; font-size: 28px; }
-    .ng-row { display: flex; gap: 14px; margin-bottom: 18px; }
-    .ng-card2 { flex: 1; background: white; border: 1px solid #FECACA; border-radius: 18px; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 16px rgba(220,38,38,0.07); border-left: 6px solid #DC2626; }
-    .ng-card2 b { color: #991B1B; font-size: 13px; letter-spacing: 0.5px; }
-    .ng-card2 .big { font-size: 30px; font-weight: 800; color: #991B1B; line-height: 1; margin-top: 6px; }
-    .ng-card2 .small { font-size: 12px; color: #7F1D1D; opacity: 0.7; }
+    /* KOTAK DIPERKECIL */
+    .kpi-row { display: flex; gap: 10px; margin-bottom: 10px; }
+    .kpi { flex: 1; background: white; border-radius: 12px; padding: 12px 14px; border: 1px solid #BAE6FD; box-shadow: 0 2px 8px rgba(2,132,199,0.07); position: relative; overflow: hidden; }
+    .kpi::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, #0284C7, #38BDF8, #7DD3FC); }
+    .kpi label { font-size: 10px; font-weight: 800; letter-spacing: 0.8px; color: #64748B; text-transform: uppercase; }
+    .kpi .val { font-size: 22px; font-weight: 800; color: #0C4A6E; margin: 4px 0 2px 0; line-height: 1; }
+    .kpi .sub { font-size: 11px; color: #94A3B8; }
+    .kpi .icon { position: absolute; right: 10px; top: 10px; font-size: 18px; }
+    .ng-row { display: flex; gap: 10px; margin-bottom: 12px; }
+    .ng-card2 { flex: 1; background: white; border: 1px solid #FECACA; border-radius: 12px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(220,38,38,0.06); border-left: 4px solid #DC2626; }
+    .ng-card2 b { color: #991B1B; font-size: 11px; letter-spacing: 0.5px; }
+    .ng-card2 .big { font-size: 22px; font-weight: 800; color: #991B1B; line-height: 1; margin-top: 4px; }
+    .ng-card2 .small { font-size: 11px; color: #7F1D1D; opacity: 0.7; }
     .section-box { background: white; border-radius: 20px; padding: 22px; border: 1px solid #E0F2FE; box-shadow: 0 4px 16px rgba(2,132,199,0.07); margin-bottom: 16px; }
     .section-box h3 { color: #0369A1 !important; border-left: 6px solid #38BDF8 !important; padding-left: 12px; font-size: 19px !important; }
     button[data-baseweb="tab"] { font-size: 15px; font-weight: 700; color: #64748B; padding: 11px 22px; }
@@ -148,8 +149,8 @@ with tab_gap:
         <div class="kpi"><span class="icon">🏆</span><label>Achievement</label><div class="val" style="color:#0284C7">{ach:.1f}%</div><div class="sub">Actual / Plan x 100%</div></div>
     </div>
     <div class="ng-row">
-        <div class="ng-card2"><div><b>❌ TOTAL NG</b><div class="big">{total_ng:,.0f} pcs</div><div class="small">Dari Total Actual {total_actual:,.0f} pcs</div></div><div style="font-size:38px;">🚨</div></div>
-        <div class="ng-card2"><div><b>📉 NG RATE</b><div class="big">{ng_rate_total:.2f}%</div><div class="small">NG / Actual x 100%</div></div><div style="font-size:38px;">📉</div></div>
+        <div class="ng-card2"><div><b>❌ TOTAL NG</b><div class="big">{total_ng:,.0f} pcs</div><div class="small">Dari Total Actual {total_actual:,.0f} pcs</div></div><div style="font-size:22px;">🚨</div></div>
+        <div class="ng-card2"><div><b>📉 NG RATE</b><div class="big">{ng_rate_total:.2f}%</div><div class="small">NG / Actual x 100%</div></div><div style="font-size:22px;">📉</div></div>
     </div>
     """, unsafe_allow_html=True)
 
