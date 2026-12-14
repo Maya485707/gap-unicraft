@@ -18,21 +18,13 @@ def download_excel(df, nama_file):
             ws.column_dimensions[col[0].column_letter].width = min(max_len + 4, 40)
     return output.getvalue()
 
-# ===== STYLE BIRU MUDA =====
 st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
     html, body, [class*="css"] { font-family: 'Plus Jakarta Sans', sans-serif; }
     .stApp { background: linear-gradient(180deg, #E0F2FE 0%, #F0F9FF 35%, #F8FAFC 100%); }
     .block-container { padding-top: 16px; padding-bottom: 24px; max-width: 1420px; }
-    /* HEADER BIRU MUDA */
-    .header-blue-light {
-        background: linear-gradient(135deg, #0284C7 0%, #38BDF8 55%, #7DD3FC 100%);
-        padding: 26px 28px; border-radius: 22px; color: white;
-        box-shadow: 0 12px 28px rgba(2,132,199,0.25); margin-bottom: 18px;
-        display: flex; justify-content: space-between; align-items: center; gap: 20px;
-        border: 1px solid rgba(255,255,255,0.4);
-    }
+    .header-blue-light { background: linear-gradient(135deg, #0284C7 0%, #38BDF8 55%, #7DD3FC 100%); padding: 26px 28px; border-radius: 22px; color: white; box-shadow: 0 12px 28px rgba(2,132,199,0.25); margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; gap: 20px; border: 1px solid rgba(255,255,255,0.4); }
     .header-blue-light h1 { margin: 0; font-size: 32px; font-weight: 800; line-height: 1.05; letter-spacing: -0.5px; text-shadow: 0 2px 8px rgba(0,0,0,0.10); }
     .header-blue-light p { margin: 10px 0 0 0; opacity: 0.95; font-size: 14px; }
     .badge-light { background: white; color: #0369A1; padding: 7px 14px; border-radius: 100px; font-size: 11px; font-weight: 800; letter-spacing: 1px; display: inline-block; box-shadow: 0 2px 8px rgba(0,0,0,0.10); }
@@ -40,7 +32,6 @@ st.markdown("""
     .header-right b { font-size: 17px; display: block; }
     .header-right span { font-size: 12px; color: #64748B; }
     .live { color: #16A34A; font-weight: 800; }
-    /* KPI BIRU MUDA */
     .kpi-row { display: flex; gap: 14px; margin-bottom: 14px; }
     .kpi { flex: 1; background: white; border-radius: 18px; padding: 20px; border: 1px solid #BAE6FD; box-shadow: 0 4px 16px rgba(2,132,199,0.08); position: relative; overflow: hidden; }
     .kpi::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 5px; background: linear-gradient(90deg, #0284C7, #38BDF8, #7DD3FC); }
@@ -48,16 +39,13 @@ st.markdown("""
     .kpi .val { font-size: 32px; font-weight: 800; color: #0C4A6E; margin: 8px 0 4px 0; line-height: 1; }
     .kpi .sub { font-size: 12px; color: #94A3B8; }
     .kpi .icon { position: absolute; right: 16px; top: 18px; font-size: 28px; }
-    /* NG */
     .ng-row { display: flex; gap: 14px; margin-bottom: 18px; }
     .ng-card2 { flex: 1; background: white; border: 1px solid #FECACA; border-radius: 18px; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 16px rgba(220,38,38,0.07); border-left: 6px solid #DC2626; }
     .ng-card2 b { color: #991B1B; font-size: 13px; letter-spacing: 0.5px; }
     .ng-card2 .big { font-size: 30px; font-weight: 800; color: #991B1B; line-height: 1; margin-top: 6px; }
     .ng-card2 .small { font-size: 12px; color: #7F1D1D; opacity: 0.7; }
-    /* SECTION */
     .section-box { background: white; border-radius: 20px; padding: 22px; border: 1px solid #E0F2FE; box-shadow: 0 4px 16px rgba(2,132,199,0.07); margin-bottom: 16px; }
     .section-box h3 { color: #0369A1 !important; border-left: 6px solid #38BDF8 !important; padding-left: 12px; font-size: 19px !important; }
-    /* TABS & BUTTON */
     button[data-baseweb="tab"] { font-size: 15px; font-weight: 700; color: #64748B; padding: 11px 22px; }
     button[data-baseweb="tab"][aria-selected="true"] { color: white !important; background: #0284C7 !important; border-radius: 12px 12px 0 0 !important; }
     .stDownloadButton button, .stButton button { background: linear-gradient(90deg, #0284C7, #38BDF8) !important; color: white !important; border: none !important; border-radius: 12px !important; font-weight: 700 !important; padding: 11px 18px !important; box-shadow: 0 6px 16px rgba(2,132,199,0.25) !important; }
@@ -165,8 +153,7 @@ with tab_gap:
     </div>
     """, unsafe_allow_html=True)
 
-    st.markdown('<div class="section-box">', unsafe_allow_html=True)
-    st.subheader("🏭 GAP + NG Per Line - Semua Line")
+    # ===== HITUNG DATA DULU BUAT TABEL & GRAFIK =====
     col_sort1, col_sort2 = st.columns([1, 2])
     with col_sort1:
         urut_line = st.selectbox("Urutkan Berdasar:", ["Nama Line A-Z", "Nama Line Z-A", "GAP Paling Defisit (Kecil ke Besar)", "GAP Paling Surplus (Besar ke Kecil)", "NG Paling Banyak", "Achievement Terendah", "Achievement Tertinggi"], key="urut_line")
@@ -194,13 +181,8 @@ with tab_gap:
         per_line = per_line.sort_values("achievement", ascending=True)
     else:
         per_line = per_line.sort_values("achievement", ascending=False)
-    st.dataframe(per_line, use_container_width=True, hide_index=True)
-    st.download_button("⬇️ Download GAP + NG Per Line (Excel)", data=download_excel(per_line, "gap_ng_per_line"), file_name="GAP_NG_Per_Line.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_perline")
-    st.markdown('</div>', unsafe_allow_html=True)
 
-    st.markdown('<div class="section-box">', unsafe_allow_html=True)
-    st.subheader("📈 Plan vs Actual + NG Harian Per Line")
-    pilihan_grafik = st.selectbox("Pilih Line yang mau diliat grafiknya:", ["Semua Line (Total)"] + sorted(filtered["line"].unique().tolist()))
+    pilihan_grafik = st.selectbox("Pilih Line yang mau diliat grafiknya (di bawah):", ["Semua Line (Total)"] + sorted(filtered["line"].unique().tolist()))
     if pilihan_grafik == "Semua Line (Total)":
         daily = filtered.groupby("tanggal")[["plan","actual","ng"]].sum().reset_index()
         judul_grafik = "Plan vs Actual vs NG Harian - Semua Line (Total)"
@@ -209,6 +191,38 @@ with tab_gap:
         judul_grafik = f"Plan vs Actual vs NG Harian - Line: {pilihan_grafik}"
     daily["gap"] = daily["actual"] - daily["plan"]
     daily["tanggal"] = daily["tanggal"].astype(str)
+
+    # ===== 1. TABEL DI ATAS =====
+    st.markdown('<div class="section-box">', unsafe_allow_html=True)
+    st.subheader("🏭 GAP + NG Per Line - Semua Line")
+    st.dataframe(per_line, use_container_width=True, hide_index=True)
+    st.download_button("⬇️ Download GAP + NG Per Line (Excel)", data=download_excel(per_line, "gap_ng_per_line"), file_name="GAP_NG_Per_Line.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_perline")
+    st.markdown('</div>', unsafe_allow_html=True)
+
+    st.markdown('<div class="section-box">', unsafe_allow_html=True)
+    st.subheader("🔴 Detail Paling Defisit (Top 20)")
+    detail = filtered.groupby(["line","project","part_number","part_name"])[["plan","actual","ng"]].sum().reset_index()
+    detail["gap"] = detail["actual"] - detail["plan"]; detail = detail.sort_values("gap").head(20)
+    st.dataframe(detail, use_container_width=True, hide_index=True)
+    st.download_button("⬇️ Download Defisit Top 20 (Excel)", data=download_excel(detail, "defisit"), file_name="GAP_Defisit_Top20.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_def")
+    st.subheader("❌ Detail NG Paling Banyak (Top 20)")
+    detail_ng = filtered.groupby(["line","project","part_number","part_name"])[["plan","actual","ng"]].sum().reset_index()
+    detail_ng["gap"] = detail_ng["actual"] - detail_ng["plan"]; detail_ng = detail_ng.sort_values("ng", ascending=False).head(20)
+    st.dataframe(detail_ng, use_container_width=True, hide_index=True)
+    st.download_button("⬇️ Download NG Top 20 (Excel)", data=download_excel(detail_ng, "ng_top"), file_name="NG_Top20.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_ngtop")
+    st.subheader("🟢 Detail Paling Surplus (Top 20)")
+    detail2 = filtered.groupby(["line","project","part_number","part_name"])[["plan","actual","ng"]].sum().reset_index()
+    detail2["gap"] = detail2["actual"] - detail2["plan"]; detail2 = detail2.sort_values("gap", ascending=False).head(20)
+    st.dataframe(detail2, use_container_width=True, hide_index=True)
+    st.download_button("⬇️ Download Surplus Top 20 (Excel)", data=download_excel(detail2, "surplus"), file_name="GAP_Surplus_Top20.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_sur")
+    st.markdown('</div>', unsafe_allow_html=True)
+
+    # ===== 2. SEMUA DIAGRAM PINDAH KE BAWAH =====
+    st.markdown("## 📊 Semua Diagram - Di Bawah")
+    st.caption("Scroll ke bawah buat liat grafiknya min 👇")
+
+    st.markdown('<div class="section-box">', unsafe_allow_html=True)
+    st.subheader("📈 Plan vs Actual + NG Harian Per Line")
     col_a, col_b = st.columns(2)
     with col_a:
         fig1 = px.bar(daily, x="tanggal", y=["plan","actual","ng"], barmode="group", title=judul_grafik, color_discrete_map={"plan":"#0284C7","actual":"#7DD3FC","ng":"#DC2626"}, template="plotly_white", labels={"value":"Jumlah (pcs)", "tanggal":"Tanggal", "variable":""})
@@ -255,24 +269,6 @@ with tab_gap:
     st.plotly_chart(fig_ng_line2, use_container_width=True)
     st.markdown('</div>', unsafe_allow_html=True)
 
-    st.markdown('<div class="section-box">', unsafe_allow_html=True)
-    st.subheader("🔴 Detail Paling Defisit (Top 20)")
-    detail = filtered.groupby(["line","project","part_number","part_name"])[["plan","actual","ng"]].sum().reset_index()
-    detail["gap"] = detail["actual"] - detail["plan"]; detail = detail.sort_values("gap").head(20)
-    st.dataframe(detail, use_container_width=True, hide_index=True)
-    st.download_button("⬇️ Download Defisit Top 20 (Excel)", data=download_excel(detail, "defisit"), file_name="GAP_Defisit_Top20.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_def")
-    st.subheader("❌ Detail NG Paling Banyak (Top 20)")
-    detail_ng = filtered.groupby(["line","project","part_number","part_name"])[["plan","actual","ng"]].sum().reset_index()
-    detail_ng["gap"] = detail_ng["actual"] - detail_ng["plan"]; detail_ng = detail_ng.sort_values("ng", ascending=False).head(20)
-    st.dataframe(detail_ng, use_container_width=True, hide_index=True)
-    st.download_button("⬇️ Download NG Top 20 (Excel)", data=download_excel(detail_ng, "ng_top"), file_name="NG_Top20.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_ngtop")
-    st.subheader("🟢 Detail Paling Surplus (Top 20)")
-    detail2 = filtered.groupby(["line","project","part_number","part_name"])[["plan","actual","ng"]].sum().reset_index()
-    detail2["gap"] = detail2["actual"] - detail2["plan"]; detail2 = detail2.sort_values("gap", ascending=False).head(20)
-    st.dataframe(detail2, use_container_width=True, hide_index=True)
-    st.download_button("⬇️ Download Surplus Top 20 (Excel)", data=download_excel(detail2, "surplus"), file_name="GAP_Surplus_Top20.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_sur")
-    st.markdown('</div>', unsafe_allow_html=True)
-
 with tab_stock:
     st.markdown('<div class="section-box">', unsafe_allow_html=True)
     st.subheader("📦 Cek Stock Part Harian")
@@ -314,7 +310,7 @@ with tab_stock:
                 st.dataframe(pivot, use_container_width=True, hide_index=True)
                 st.download_button("⬇️ Download Stock (Excel Rapi)", data=download_excel(pivot, "stock"), file_name="Stock_Part.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_stock")
                 st.markdown("---")
-                st.markdown("**📊 Grafik Stock 1 Part**")
+                st.markdown("**📊 Grafik Stock 1 Part - Di Bawah**")
                 pilihan_part = st.selectbox("Pilih part buat liat grafik harian", stock_view["part_number"].astype(str) + " - " + stock_view["part_name"].astype(str))
                 if pilihan_part:
                     kode = pilihan_part.split(" - ")[0]
