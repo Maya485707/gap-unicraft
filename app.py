@@ -5,8 +5,34 @@ from datetime import date, datetime
 import os
 from io import BytesIO
 import requests
+import time
 
 st.set_page_config(page_title="GAP Produksi - UNICRAFT NAGURA INDONESIA", layout="wide", page_icon="📊", initial_sidebar_state="expanded")
+
+# ===== AUTO REFRESH BUAT TV =====
+try:
+    from streamlit_autorefresh import st_autorefresh
+    ADA_AUTOREfresh = True
+except:
+    ADA_AUTOREfresh = False
+
+with st.sidebar:
+    st.header("📺 Mode TV / Monitor")
+    auto_on = st.checkbox("✅ Auto Refresh (buat TV)", value=False, help="Kalau aktif, dashboard refresh sendiri. Cocok buat TV monitoring.")
+    if auto_on:
+        interval_pilih = st.selectbox("Refresh tiap:", ["30 detik", "1 menit", "5 menit", "10 menit"], index=1)
+        interval_ms = {"30 detik": 30000, "1 menit": 60000, "5 menit": 300000, "10 menit": 600000}[interval_pilih]
+        if ADA_AUTOREfresh:
+            st_autorefresh(interval=interval_ms, key="autorefresh_tv")
+            st.success(f"🔄 Auto refresh ON - tiap {interval_pilih}")
+        else:
+            st.warning("Tambahin `streamlit-autorefresh` di requirements.txt dulu min, terus Reboot App.")
+            # Fallback kalau library belum ke-install
+            time.sleep(interval_ms // 1000)
+            st.rerun()
+        st.caption("Pencet F11 biar full screen, tutup sidebar pake tombol X.")
+    else:
+        st.caption("Aktifin kalau mau ditampilin di TV.")
 
 def download_excel(df, nama_file):
     output = BytesIO()
