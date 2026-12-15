@@ -9,16 +9,20 @@ import time
 
 st.set_page_config(page_title="GAP Produksi - UNICRAFT NAGURA INDONESIA", layout="wide", page_icon="📊", initial_sidebar_state="expanded")
 
-# ===== AUTO REFRESH BUAT TV =====
 try:
     from streamlit_autorefresh import st_autorefresh
     ADA_AUTOREfresh = True
 except:
     ADA_AUTOREfresh = False
 
+# ===== FILE EXCEL DI SERVER - NAMA PATEN, DITIMPA n8n TERUS =====
+FILE_SERVER = r"\\vidnsv01\PPIC\UNI_Automation\justcalc\Production Plan & Stock Monitoring.xlsx"
+# Kalau di komputer yang ada Z:-nya, ini sama aja:
+# FILE_SERVER = r"Z:\PPIC\UNI_Automation\justcalc\Production Plan & Stock Monitoring.xlsx"
+
 with st.sidebar:
     st.header("📺 Mode TV / Monitor")
-    auto_on = st.checkbox("✅ Auto Refresh (buat TV)", value=False, help="Kalau aktif, dashboard refresh sendiri. Cocok buat TV monitoring.")
+    auto_on = st.checkbox("✅ Auto Refresh (buat TV)", value=True)
     if auto_on:
         interval_pilih = st.selectbox("Refresh tiap:", ["30 detik", "1 menit", "5 menit", "10 menit"], index=1)
         interval_ms = {"30 detik": 30000, "1 menit": 60000, "5 menit": 300000, "10 menit": 600000}[interval_pilih]
@@ -26,13 +30,17 @@ with st.sidebar:
             st_autorefresh(interval=interval_ms, key="autorefresh_tv")
             st.success(f"🔄 Auto refresh ON - tiap {interval_pilih}")
         else:
-            st.warning("Tambahin `streamlit-autorefresh` di requirements.txt dulu min, terus Reboot App.")
-            # Fallback kalau library belum ke-install
+            st.warning("Tambahin `streamlit-autorefresh` di requirements.txt dulu min.")
             time.sleep(interval_ms // 1000)
             st.rerun()
-        st.caption("Pencet F11 biar full screen, tutup sidebar pake tombol X.")
+    st.divider()
+    st.header("📂 Sumber Data")
+    st.caption("Data dari server, di-update otomatis sama n8n. TV gak usah upload lagi.")
+    if os.path.exists(FILE_SERVER):
+        mtime = datetime.fromtimestamp(os.path.getmtime(FILE_SERVER))
+        st.success(f"✅ File ketemu\n{os.path.basename(FILE_SERVER)}\nTerakhir update: {mtime.strftime('%d %b %Y %H:%M:%S')}")
     else:
-        st.caption("Aktifin kalau mau ditampilin di TV.")
+        st.error(f"❌ File belum ketemu:\n{FILE_SERVER}\nCek n8n-nya min.")
 
 def download_excel(df, nama_file):
     output = BytesIO()
@@ -251,13 +259,10 @@ st.markdown("""
 today_str = datetime.now().strftime("%d %b %Y")
 st.markdown(f"""<div class="header-blue-light"><div><span class="badge-light">PT UNICRAFT NAGURA INDONESIA • MONITORING PRODUKSI</span><h1 style="margin-top:12px;">📊 Dashboard GAP Plan vs Actual</h1><p>GAP = Actual - Plan &nbsp;•&nbsp; 🟢 Surplus &nbsp; 🔴 Shortage &nbsp; ❌ NG</p></div><div class="header-right"><b>{today_str}</b><span>Update Terakhir • Hari Ini</span><br><span class="live">● LIVE DASHBOARD</span></div></div>""", unsafe_allow_html=True)
 
-with st.sidebar.expander("1. Input Data", expanded=False):
-    uploaded = st.file_uploader("Upload Excel Monitoring", type=["xlsx"])
-
-@st.cache_data
-def load_from_excel(file):
-    plan_df = pd.read_excel(file, sheet_name="n8n (target)")
-    actual_df = pd.read_excel(file, sheet_name="n8n (prod stock)")
+@st.cache_data(ttl=60)
+def load_from_excel_server(path):
+    plan_df = pd.read_excel(path, sheet_name="n8n (target)")
+    actual_df = pd.read_excel(path, sheet_name="n8n (prod stock)")
     return plan_df, actual_df
 
 def to_date_series(s):
@@ -285,8 +290,8 @@ def cari_ng_monitor(df_raw):
                 return v
     return None
 
-if uploaded:
-    plan_raw, actual_raw = load_from_excel(uploaded)
+if os.path.exists(FILE_SERVER):
+    plan_raw, actual_raw = load_from_excel_server(FILE_SERVER)
     plan = transform(plan_raw, "plan", "Plan")
     actual = transform(actual_raw, "actual", "Production")
     df = pd.merge(plan, actual, on=["tanggal","line","project","part_number","part_name"], how="outer").fillna(0)
@@ -300,7 +305,7 @@ if uploaded:
         st.sidebar.warning("⚠️ Data NG belum ketemu di Excel.")
     stock_raw = actual_raw.copy()
 else:
-    st.info("👆 Upload dulu file Excel di sidebar (klik ▶ 1. Input Data).")
+    st.warning(f"File {FILE_SERVER} belum ketemu di server. Cek n8n-nya udah nulis file belum min.")
     df = pd.DataFrame([
         {"tanggal": date(2026,12,1), "line":"FIP A","project":"D17N","part_number":"333244-55230","part_name":"Shaft D17N","plan":3600,"actual":3618,"ng":12},
         {"tanggal": date(2026,12,2), "line":"FIP B","project":"D21N","part_number":"33242-BZ060","part_name":"Shaft D21N","plan":3330,"actual":977,"ng":25},
@@ -486,7 +491,7 @@ with tab_stock:
     st.markdown('<div class="section-box">', unsafe_allow_html=True)
     st.subheader("📦 Cek Stock Part Harian")
     st.caption("Search bisa pake: Part Name / Part Number / Project / Line + Pilih Tanggal")
-    if uploaded and stock_raw is not None:
+    if stock_raw is not None:
         monitor_vals = stock_raw["Monitoring"].dropna().unique().tolist()
         stock_candidates = [m for m in monitor_vals if "stock" in str(m).lower() or "ending" in str(m).lower() or "balance" in str(m).lower() or "sisa" in str(m).lower()]
         if not stock_candidates:
@@ -562,7 +567,7 @@ with tab_stock:
             else:
                 st.warning("Tidak ketemu. Coba ketik yang lain, misal D17N atau FIP A.")
     else:
-        st.info("Upload Excel dulu biar menu Stock muncul.")
+        st.info("File di server belum ketemu, cek n8n-nya min.")
     st.markdown('</div>', unsafe_allow_html=True)
 
 st.divider()
